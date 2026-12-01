@@ -34,6 +34,11 @@ flowchart TD
         TC["/teacher/settings (TeacherClassroomSettings)"]
     end
 
+    subgraph Admin ["Admin View — Client-Side Mockup (frontend/src/screens/admin/ in AppShell)"]
+        AL["/admin/login (AdminLoginScreen)"]
+        AD["/admin/dashboard (AdminDashboard)"]
+    end
+
     LP -->|"Log In"| LG
     LP -->|"Activate School Key"| RG
     LP -->|"Explore Live Demo"| LG
@@ -55,6 +60,9 @@ flowchart TD
     SF -->|"Back to Activities"| SA
 
     TD <-->|"Sidebar Nav"| TS & TA & TR & TC
+    AL -->|"Sign In to Admin Portal"| AD
+    AL -->|"Student / Teacher sign in"| LG
+    AD -->|"Sign Out"| AL
 ```
 
 ---
@@ -98,6 +106,15 @@ All Teacher View screens are wrapped in `AppShell` (`Sidebar.jsx` + `TopBar.jsx`
 | `/teacher/activities` | `frontend/src/screens/teacher/ActivitiesQuizManagement.jsx` | `screens/stitch/aralytics_activities_quiz_management/code.html` | `GET /api/teacher/activities?status=&topic=`<br>`POST /api/teacher/activities`<br>`PATCH /api/teacher/activities/{activityId}`<br>`POST /api/teacher/activities/{activityId}/publish`<br>`POST /api/teacher/activities/ai-generate` *(501)* | List, create, edit DRAFT activities, and publish to enrolled students |
 | `/teacher/reports` | `frontend/src/screens/teacher/ClassReportsLearningAnalytics.jsx` | `screens/stitch/reports/code.html` | `GET /api/teacher/reports/export-csv?topic=`<br>`GET /api/teacher/reports/export-pdf?section=&topic=` | Download roster CSV and cohort analytics PDF exports |
 | `/teacher/settings` | `frontend/src/screens/teacher/TeacherClassroomSettings.jsx` | `screens/stitch/teacher_settings/code.html` | `GET /api/teacher/settings`<br>`PUT /api/teacher/settings` | Read and persist intervention threshold and feedback tone settings |
+
+---
+
+### 2.4 Admin Portal Routes (`/admin/*` — client-side mockup)
+
+| Frontend Route | Screen Component | Stitch Source | Backend API Endpoints | Purpose |
+|---|---|---|---|---|
+| `/admin/login` | `frontend/src/screens/admin/AdminLoginScreen.jsx` | — | — *(local demo auth: `admin@school.edu.ph` / `admin123`)* | School Administrator login (`mock-admin-token`, `role: 'ADMIN'`) |
+| `/admin/dashboard` | `frontend/src/screens/admin/AdminDashboard.jsx` | — | — *(client-side demo data)* | School Provisioning & Access Management (KPIs, institution code, Faculty PINs, departments) |
 
 ---
 
@@ -192,6 +209,19 @@ All 5 Teacher View screens share `AppShell` in `frontend/src/App.jsx`:
   - `NotificationBell`
   - `New Activity` CTA button → `/teacher/activities`
   - Profile `Avatar` → `/profile`
+
+---
+
+### 3.4 Admin Portal Screens (`frontend/src/screens/admin/`, client-side mockup)
+
+1. **`/admin/login` (`AdminLoginScreen.jsx`)**
+   - Header Brand Logo → `/`
+   - `Student / Teacher sign in` → `/login`
+   - Submit (`Sign In to Admin Portal`) → validates demo credentials (`admin@school.edu.ph` / `admin123`), stores mock `ADMIN` session, and navigates to `/admin/dashboard`
+
+2. **`/admin/dashboard` (`AdminDashboard.jsx`)**
+   - Shares `AppShell` (`Sidebar.jsx` with `Provisioning` nav item and `School Administrator` footer + `TopBar.jsx` with `St. Jude Academy Manila` pill and Sign Out → `/admin/login`)
+   - Copyable Institution Code (`STJUDE-MNL-2025`), Faculty PIN management (`+ Generate New Faculty PIN` appends local `FAC-2026-xxxx` PIN), and Departments table
 
 ---
 

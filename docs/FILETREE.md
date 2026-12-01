@@ -115,7 +115,7 @@ aralytics/
     │
     └── src/                                # Application source code
         ├── main.jsx                        # React root mount wrapped in <BrowserRouter>
-        ├── App.jsx                         # Route table + role-aware shell wrappers (Teacher routes in AppShell, Student routes in StudentShell, Public standalone)
+        ├── App.jsx                         # Route table + role-aware shell wrappers (Teacher & Admin in AppShell, Student in StudentShell, Public standalone)
         ├── index.css                       # Tailwind v4 @import + @theme token block (Warm Editorial EdTech v2) + thin 6px scrollbar + .material-symbols-outlined
         │
         ├── api/                            # REST client (client.js) and data-fetching hook (useApiResource.js)
@@ -130,10 +130,10 @@ aralytics/
         │   │   ├── Badge.jsx               # WCAG AA status pill (neutral, mastered, on-track, nudge, help, ai)
         │   │   ├── Button.jsx              # Polymorphic button/Link primitive with >=44px md/lg tap targets
         │   │   └── Card.jsx                # Rounded 20px surface container (elevated, tinted, subtle)
-        │   └── layout/                     # Shared Student & Teacher application chrome (composed in App.jsx)
-        │       ├── Sidebar.jsx             # 250px fixed left nav (Dashboard, Students, Activities, Reports, Settings under /teacher/*) + Avatar profile footer
+        │   └── layout/                     # Shared Student, Teacher & Admin application chrome (composed in App.jsx)
+        │       ├── Sidebar.jsx             # 250px fixed left nav (Teacher nav or ADMIN Provisioning nav) + Avatar profile footer
         │       ├── StudentShell.jsx        # Shared Student top-bar shell (Home, Activities, Quiz, Feedback, Progress) + lg+ nav + mobile drawer
-        │       └── TopBar.jsx              # 72px sticky glass header with mobile hamburger, stored class pill, notifications, New Activity CTA, Avatar profile
+        │       └── TopBar.jsx              # 72px sticky glass header with mobile hamburger, stored class/school pill, notifications, New Activity CTA, Avatar profile
         │
         └── screens/                        # Screen-level route components separated by role (Warm Editorial EdTech v2)
             ├── public/                     # Public & Authentication screens (standalone chrome)
@@ -157,4 +157,7 @@ aralytics/
                 ├── ActivitiesQuizManagement.jsx # Route: /teacher/activities <- screens/stitch/aralytics_activities_quiz_management/code.html
                 ├── ClassReportsLearningAnalytics.jsx # Route: /teacher/reports <- screens/stitch/reports/code.html
                 └── TeacherClassroomSettings.jsx # Route: /teacher/settings <- screens/stitch/teacher_settings/code.html
+            └── admin/                      # Admin Portal mockup screens
+                ├── AdminLoginScreen.jsx    # Route: /admin/login        (Standalone admin sign-in, client-side demo auth)
+                └── AdminDashboard.jsx      # Route: /admin/dashboard    (AppShell with ADMIN role; provisioning mockup)
 ```

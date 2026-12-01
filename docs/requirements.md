@@ -1,7 +1,7 @@
 # Aralytics — Requirements Index
 
-**Version:** 1.2
-**Date:** 2026-11-28
+**Version:** 1.3
+**Date:** 2026-12-01
 
 This document is a pointer, not a duplicate source of truth. It exists so the
 `docs/` folder has a requirements entry and can also note how requirement changes
@@ -22,6 +22,7 @@ requirements, and roadmap. If this index and `PRD.md` ever disagree, `PRD.md` wi
 - Student portal showing assigned and completed activities with status, scores, and submitted-answer review (FR-STU-01..03).
 - Teacher-authored quiz engine: multiple-choice and situational/code-scenario questions, with assignment, submission, and answer retention (FR-ACT-01..05).
 - Teacher dashboard and roster with class KPIs, per-student detail, and a configurable intervention threshold defaulting to 70% (FR-TCH-01..03).
+- Client-side Admin Portal demo UI (`/admin/login`, `/admin/dashboard`) for institution code, faculty PIN, and department provisioning (backend `ADMIN` role planned).
 - Progress history, trend analytics, reports, settings, notifications, and AI diagnostic feedback (`FR-AI-01..04` mock implemented, live LLM planned) are Should-Have / post-MVP (`FR-PROG-*`, `FR-RPT-*`, `FR-SET-*`, `FR-NOT-*`, `FR-AI-*`).
 
 ## Requirement change process
@@ -37,4 +38,4 @@ Implementation status per capability is in [./PRD.md](./PRD.md) sections 6.1–6
 
 ---
 
-Requirements status as of 2026-11-28: PRD v2.2
+Requirements status as of 2026-12-01: PRD v2.3

@@ -22,6 +22,7 @@ Status: **Full-stack MVP implemented** — React 19 + Vite 8 + Tailwind CSS v4 S
 |  [ Student ]       /student/*            |
 |                    (StudentShell)        |
 |  [ Teacher ]       /teacher/* (AppShell) |
+|  [ Admin (mockup)] /admin/* (AppShell)   |
 |                                          |
 |  API client: frontend/src/api/client.js  |
 |  Auth: stateless Bearer JWT in session   |
@@ -70,15 +71,17 @@ Derived from `HANDOFF.md` section 4. Core routes only; `App.jsx` also defines ba
 | `/teacher/activities` | `frontend/src/screens/teacher/ActivitiesQuizManagement.jsx` | `AppShell` (`Sidebar` + `TopBar`) |
 | `/teacher/reports` | `frontend/src/screens/teacher/ClassReportsLearningAnalytics.jsx` | `AppShell` (`Sidebar` + `TopBar`) |
 | `/teacher/settings` | `frontend/src/screens/teacher/TeacherClassroomSettings.jsx` | `AppShell` (`Sidebar` + `TopBar`) |
+| `/admin/login` | `frontend/src/screens/admin/AdminLoginScreen.jsx` | Standalone (auth header + split card) |
+| `/admin/dashboard` | `frontend/src/screens/admin/AdminDashboard.jsx` | `AppShell` (`Sidebar` + `TopBar`, `ADMIN` mockup) |
 
 ## Layout Architecture
 
 The app uses a three-mode layout split in `frontend/src/App.jsx`:
 
-- **AppShell (Teacher View)** — defined in `frontend/src/App.jsx`, active when the pathname starts with `/teacher/` or equals `/profile` for a teacher. It renders the fixed left `Sidebar.jsx`, sticky `TopBar.jsx`, wraps children in `<main>`, and owns the responsive mobile slide-over drawer (`lg:hidden`).
+- **AppShell (Teacher & Admin View)** — defined in `frontend/src/App.jsx`, active when the pathname starts with `/teacher/`, equals `/profile` for a teacher, or starts with `/admin/` for the `ADMIN` mockup role. It renders the fixed left `Sidebar.jsx`, sticky `TopBar.jsx`, wraps children in `<main>`, and owns the responsive mobile slide-over drawer (`lg:hidden`).
 - **StudentShell (Student View)** — `frontend/src/components/layout/StudentShell.jsx`, active when the pathname starts with `/student/` or equals `/profile` for a student. It renders the shared 72px top bar (`Home`, `Activities`, `Quiz`, `Feedback`, `Progress`, horizontal from `lg+` with `<lg` mobile drawer), `NotificationBell`, `Avatar`, and Sign Out.
-- **Standalone chrome (Public/Auth + `/forbidden`)** — screens under `frontend/src/screens/public/` and `ForbiddenScreen.jsx` render their own header and footer and bypass `AppShell` and `StudentShell`.
-- **Role separation** — public/auth, shared, student, and teacher screens live in separate directories (`screens/public/`, `screens/shared/`, `screens/student/`, `screens/teacher/`). `RequireAuth` guards `/student/*`, `/teacher/*`, and `/profile` and redirects role mismatches to `/forbidden`.
+- **Standalone chrome (Public/Auth + `/forbidden`)** — screens under `frontend/src/screens/public/`, `AdminLoginScreen.jsx`, and `ForbiddenScreen.jsx` render their own header and footer and bypass `AppShell` and `StudentShell`.
+- **Role separation** — public/auth, shared, student, teacher, and admin screens live in separate directories (`screens/public/`, `screens/shared/`, `screens/student/`, `screens/teacher/`, `screens/admin/`). `RequireAuth` guards `/student/*`, `/teacher/*`, `/admin/dashboard`, and `/profile`, redirecting unauthenticated `/admin/*` requests to `/admin/login` and role mismatches to `/forbidden`.
 
 ## Design System
 

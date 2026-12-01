@@ -14,9 +14,9 @@ Students learning to code often receive feedback that is generic or arrives too 
 
 - **Student — Miguel, 16**: high-school student learning Python who wants to know what went wrong, how to reason about the correction, and what to practice next.
 - **Teacher — Mr. Reyes, 35**: CS/coding teacher who creates activities, reviews class and individual results, identifies students below a mastery threshold, and targets personal intervention.
-- **School Administrator — Dr. Santos, 50**: principal or academic lead who evaluates learning outcomes, teacher workload, student privacy, and subscription value; a buyer and provisioning stakeholder, not a separate in-product role.
+- **School Administrator — Dr. Santos, 50**: principal or academic lead who evaluates learning outcomes, teacher workload, student privacy, and subscription value; represented by a client-side Admin Portal mockup (`/admin/login`, `/admin/dashboard`), while a backend `ADMIN` role remains post-MVP.
 
-## Features (17 screens)
+## Features (19 screens)
 
 ### Public & Auth (`frontend/src/screens/public/`)
 
@@ -55,12 +55,19 @@ Students learning to code often receive feedback that is generic or arrives too 
 | `/teacher/reports` | Cohort reports and learning analytics |
 | `/teacher/settings` | Classroom, grading, and diagnostic tone settings |
 
+### Admin Portal (client-side mockup, `frontend/src/screens/admin/`, shared `AppShell` layout)
+
+| Route | Purpose |
+|---|---|
+| `/admin/login` | School Administrator portal login (`admin@school.edu.ph` / `admin123` dev demo credentials) |
+| `/admin/dashboard` | School Provisioning & Access Management (KPI summary, institution code copy, Faculty PIN management, departments table; client-side demo data) |
+
 ## Tech Stack
 
 | Layer | Package / Version | Notes |
 |---|---|---|
 | Framework | `react@^19`, `react-dom@^19` | Functional components + hooks only |
-| Routing | `react-router-dom@^7` | SPA with 17 routes in `frontend/src/App.jsx` |
+| Routing | `react-router-dom@^7` | SPA with 19 routes in `frontend/src/App.jsx` |
 | Build tool | `vite@^8` | Dev server at `http://localhost:3000` |
 | Styling | `tailwindcss@^4` + `@tailwindcss/vite` | Tokens configured via `@theme` in `frontend/src/index.css` |
 | Linter | `oxlint` | `npm run lint` inside `frontend/` |

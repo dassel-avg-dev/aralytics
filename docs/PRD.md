@@ -1,7 +1,7 @@
 # Aralytics - Product Requirements Document (PRD)
 
-**Version:** 2.2
-**Date:** November 28, 2026
+**Version:** 2.3
+**Date:** December 1, 2026
 **Author:** James Benedict De la Peña, Dassel Bacaltos, Kharl Christian Tumamak
 **Status:** MVP Core Complete (Should-Have extensions implemented except live LLM)
 
@@ -95,6 +95,11 @@ The PostgreSQL schema in `V1__init_postgres.sql` covers the 15-table ERD (`SCHOO
 - Teachers can view class-wide KPIs (Average score, completion rate).
 - Teachers can see a roster of students and identify those falling below the **70% intervention threshold**.
 - Teachers can drill down into an individual student's diagnostic breakdown and manage/author quizzes.
+
+#### 6.1.4. School Administrator Provisioning Portal (Client-Side Demo UI)
+- **`/admin/login` (`AdminLoginScreen.jsx`):** Dedicated School Administrator sign-in screen with dev-only demo credentials (`admin@school.edu.ph` / `admin123`, gated by `IS_DEV`).
+- **`/admin/dashboard` (`AdminDashboard.jsx`):** School Provisioning & Access Management dashboard wrapped in `AppShell` (`ADMIN` role) displaying school KPIs, copyable institution code (`STJUDE-MNL-2025`), Faculty PIN management with local PIN generation (`Generate New Faculty PIN`), and department-level access groups.
+- **Backend Scope Note:** Authentication and provisioning state on `/admin/*` are currently client-side demo state pending a backend `ADMIN` role and provisioning endpoints.
 
 ---
 

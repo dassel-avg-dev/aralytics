@@ -114,5 +114,6 @@ aralytics/
             ├── public/   # /, /login, /register, /forgot-password, /reset-password
             ├── shared/   # /forbidden, /profile
             ├── student/  # /student/dashboard, /student/activities, /student/quiz, /student/feedback, /student/progress
-            └── teacher/  # /teacher/dashboard, /teacher/students, /teacher/activities, /teacher/reports, /teacher/settings
+            ├── teacher/  # /teacher/dashboard, /teacher/students, /teacher/activities, /teacher/reports, /teacher/settings
+            └── admin/    # /admin/login, /admin/dashboard (client-side mockup)
 ```
