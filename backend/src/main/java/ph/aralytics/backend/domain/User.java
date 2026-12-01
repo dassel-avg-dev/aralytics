@@ -42,10 +42,17 @@ public class User {
     @Column(nullable = false, length = 16)
     private Role role;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 16)
+    private UserStatus status;
+
     @Column(nullable = false)
     private OffsetDateTime createdAt;
 
     private OffsetDateTime lastLogin;
+
+    @Column(nullable = false)
+    private int tokenVersion;
 
     public Long getId() {
         return id;
@@ -103,6 +110,14 @@ public class User {
         this.role = role;
     }
 
+    public UserStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(UserStatus status) {
+        this.status = status;
+    }
+
     public OffsetDateTime getCreatedAt() {
         return createdAt;
     }
@@ -117,5 +132,13 @@ public class User {
 
     public void setLastLogin(OffsetDateTime lastLogin) {
         this.lastLogin = lastLogin;
+    }
+
+    public int getTokenVersion() {
+        return tokenVersion;
+    }
+
+    public void setTokenVersion(int tokenVersion) {
+        this.tokenVersion = tokenVersion;
     }
 }

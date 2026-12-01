@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -75,7 +76,19 @@ public class DiagnosticService {
         if (result == null || result.content() == null || result.content().isBlank()) {
             throw new IllegalStateException("Diagnostic engine returned an empty result.");
         }
-        return transactionTemplate.execute(status -> persist(submissionId, result));
+        try {
+            return transactionTemplate.execute(status -> persist(submissionId, result));
+        } catch (DataIntegrityViolationException exception) {
+            // A concurrent worker won the unique-submission race: return its saved feedback.
+            return transactionTemplate.execute(status -> {
+                Feedback feedback = feedbackRepository.findBySubmissionId(submissionId)
+                        .orElseThrow(() -> new ResourceNotFoundException("Feedback not found."));
+                return dtoMapper.toFeedbackView(feedback,
+                        feedbackConceptRepository.findAllByFeedback_Id(feedback.getId()),
+                        progressRecordRepository.findAllByStudentIdOrderByConceptNameAsc(
+                                feedback.getStudent().getId()));
+            });
+        }
     }
 
     private DiagnosticRequest buildRequest(Long submissionId) {
@@ -128,11 +141,11 @@ public class DiagnosticService {
     }
 
     private StudentDtos.FeedbackView persist(Long submissionId, FeedbackResult result) {
-        Submission submission = submissionRepository.findById(submissionId)
+        Submission submission = submissionRepository.findByIdForUpdate(submissionId)
                 .orElseThrow(() -> new ResourceNotFoundException("Submission not found."));
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
 
-        Feedback feedback = feedbackRepository.findBySubmissionId(submissionId).orElseGet(Feedback::new);
+        Feedback feedback = feedbackRepository.findBySubmissionIdForUpdate(submissionId).orElseGet(Feedback::new);
         if (feedback.getId() != null) {
             feedbackConceptRepository.deleteAll(
                     feedbackConceptRepository.findAllByFeedback_Id(feedback.getId()));
@@ -171,13 +184,7 @@ public class DiagnosticService {
     }
 
     private Concept upsertConcept(String rawName) {
-        String name = rawName.trim();
-        return conceptRepository.findByNameIgnoreCase(name).orElseGet(() -> {
-            Concept concept = new Concept();
-            concept.setName(name);
-            concept.setDescription("Concept tag applied by the diagnostic engine.");
-            return conceptRepository.save(concept);
-        });
+        return conceptRepository.findOrCreateByName(rawName.trim().toLowerCase(java.util.Locale.ROOT));
     }
 
     private String optionText(Question question, String key) {

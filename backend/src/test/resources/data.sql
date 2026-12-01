@@ -11,11 +11,11 @@ VALUES (1, 'St. Jude Academy Manila', 'Quezon City, Metro Manila', 'registrar@st
         '00c89af703d0f965a4e9b2c8b03e0a5dce45f19b8032a45c63d3a7369ee1697d',
         '7245d52f03542151236b35a9a5597777cc4c236da5cbcce4ad5cc66740127977', 1);
 
-INSERT INTO app_user (id, username, passwordHash, fullName, email, schoolId, role, createdAt, lastLogin)
+INSERT INTO app_user (id, username, passwordHash, fullName, email, schoolId, role, status, createdAt, lastLogin, tokenVersion)
 VALUES (1, 't2024-0104', '$2b$10$giCJ3yA82JyISJZ378g3PeHEdRosNj6gblquGkYtvlRyBlIiQr5hO',
-        'Maria Santos', 'maria.santos@university.edu.ph', 1, 'TEACHER', CURRENT_TIMESTAMP, NULL),
+        'Maria Santos', 'maria.santos@university.edu.ph', 1, 'TEACHER', 'ACTIVE', CURRENT_TIMESTAMP, NULL, 0),
        (2, 's2024-9102', '$2b$10$iOfI2QJeGwHrorWndT2Ve.1BfQn3PYF5Ud./8AurNut.kk3QRuY1y',
-        'Miguel Reyes', 'miguel@school.edu.ph', 1, 'STUDENT', CURRENT_TIMESTAMP, NULL);
+        'Miguel Reyes', 'miguel@school.edu.ph', 1, 'STUDENT', 'ACTIVE', CURRENT_TIMESTAMP, NULL, 0);
 
 INSERT INTO "class" (id, name, schoolId, teacherId)
 VALUES (1, 'CS 101: Intro to Python (Sec A)', 1, 1);

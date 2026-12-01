@@ -122,6 +122,14 @@ export default function StudentsMasteryRoster() {
   const [savedLabel, setSavedLabel] = useState('Not synced in this version')
   const [toast, setToast] = useState(null)
   const toastTimer = useRef(null)
+  const [inviteOpen, setInviteOpen] = useState(false)
+  const [inviteResult, setInviteResult] = useState(null)
+  const [inviteError, setInviteError] = useState(null)
+  const [inviting, setInviting] = useState(false)
+  const [batchNudgeOpen, setBatchNudgeOpen] = useState(false)
+  const [nudgeMessage, setNudgeMessage] = useState('')
+  const [nudgeError, setNudgeError] = useState(null)
+  const [sendingNudge, setSendingNudge] = useState(false)
 
   const roster = useApiResource(
     () =>
@@ -241,6 +249,70 @@ export default function StudentsMasteryRoster() {
     }
   }
 
+  function closeInviteModal() {
+    const issuedKey = Boolean(inviteResult)
+    setInviteOpen(false)
+    setInviteResult(null)
+    setInviteError(null)
+    if (issuedKey) {
+      roster.reload()
+      dashboard.reload()
+    }
+  }
+
+  async function handleInvite() {
+    if (inviting) return
+    setInviteOpen(true)
+    setInviteError(null)
+    setInviting(true)
+    try {
+      setInviteResult(await api.teacher.inviteStudent())
+    } catch (error) {
+      setInviteError(error)
+    } finally {
+      setInviting(false)
+    }
+  }
+
+  async function copyInviteKey() {
+    if (!inviteResult?.accessKey) return
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable')
+      await navigator.clipboard.writeText(inviteResult.accessKey)
+      notify('Access key copied to clipboard.')
+    } catch {
+      notify(`Copy this key manually: ${inviteResult.accessKey}`)
+    }
+  }
+
+  function closeBatchNudgeModal() {
+    if (sendingNudge) return
+    setBatchNudgeOpen(false)
+    setNudgeMessage('')
+    setNudgeError(null)
+  }
+
+  async function submitBatchNudge(event) {
+    event?.preventDefault()
+    if (sendingNudge || !nudgeMessage.trim() || pagedStudents.length === 0) return
+    const count = pagedStudents.length
+    setSendingNudge(true)
+    setNudgeError(null)
+    try {
+      await api.teacher.batchNudge({
+        message: nudgeMessage.trim(),
+        studentIds: pagedStudents.map((student) => student.studentId),
+      })
+      setBatchNudgeOpen(false)
+      setNudgeMessage('')
+      notify(`Nudge sent to ${count} students.`)
+    } catch (error) {
+      setNudgeError(error)
+    } finally {
+      setSendingNudge(false)
+    }
+  }
+
   return (
     <div className="flex flex-col w-full">
       <div className="px-space-lg py-space-xl max-w-[1280px] w-full mx-auto flex flex-col gap-space-xl">
@@ -258,13 +330,13 @@ export default function StudentsMasteryRoster() {
               <span className="material-symbols-outlined text-[18px] text-on-surface-variant">download</span>
               <span>Export Masterlist (CSV)</span>
             </Button>
-            <Button onClick={() => notify('Batch nudge is not available in this version.')} title="Broadcast nudge to filtered group" variant="secondary">
+            <Button onClick={() => setBatchNudgeOpen(true)} title="Broadcast nudge to filtered group" variant="secondary">
               <span className="material-symbols-outlined text-[18px] text-primary">forward_to_inbox</span>
               <span>Batch Nudge / Message</span>
             </Button>
-            <Button onClick={() => notify('Student enrollment is not available in this version.')} title="Enroll new learner" variant="primary">
-              <span className="material-symbols-outlined text-[18px]">person_add</span>
-              <span>+ Add Student</span>
+            <Button disabled={inviting} onClick={handleInvite} title="Generate a student activation key" variant="primary">
+              <span className="material-symbols-outlined text-[18px]">{inviting ? 'progress_activity' : 'person_add'}</span>
+              <span>{inviting ? 'Generating Access Key…' : '+ Add Student'}</span>
             </Button>
           </div>
         </div>
@@ -662,6 +734,134 @@ export default function StudentsMasteryRoster() {
           </div>
         </div>
       </div>
+
+      {/* Invite Student Modal */}
+      {inviteOpen && (
+        <div
+          aria-labelledby="invite-student-title"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-inverse-surface/40 backdrop-blur-sm"
+          onClick={(event) => {
+            if (event.target === event.currentTarget && !inviting) closeInviteModal()
+          }}
+          role="dialog"
+        >
+          <div className="bg-surface-container-lowest rounded-[24px] border border-outline-variant/60 w-full max-w-md p-space-lg shadow-2xl flex flex-col gap-space-md">
+            <div className="flex items-start justify-between gap-space-sm">
+              <div>
+                <h3 className="font-headline-sm text-headline-sm text-on-surface" id="invite-student-title">
+                  {inviteResult ? 'Student Invited' : 'Generating Access Key'}
+                </h3>
+                <p className="font-body-sm text-body-sm text-on-surface-variant">
+                  {inviteResult
+                    ? 'Hand this key to the student.'
+                    : 'Issuing a new student activation key…'}
+                </p>
+              </div>
+              <button
+                aria-label="Close invite dialog"
+                className="min-w-[44px] min-h-[44px] rounded-full bg-surface-container hover:bg-surface-container-high flex items-center justify-center text-on-surface-variant"
+                disabled={inviting}
+                onClick={closeInviteModal}
+                type="button"
+              >
+                <span className="material-symbols-outlined text-[20px]">close</span>
+              </button>
+            </div>
+
+            {inviteError ? (
+              <DataError error={inviteError} onRetry={handleInvite} />
+            ) : inviteResult ? (
+              <div className="flex flex-col gap-space-md">
+                <div className="rounded-2xl bg-primary-fixed/40 border border-primary/20 p-space-lg text-center flex flex-col gap-1">
+                  <span className="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">
+                    Access Key
+                  </span>
+                  <strong className="font-metric-number text-[28px] tracking-wide text-primary break-all">
+                    {inviteResult.accessKey}
+                  </strong>
+                  <span className="font-body-sm text-body-sm text-on-surface-variant">Issued by Teacher/Adviser</span>
+                </div>
+                <Button className="w-full" onClick={copyInviteKey} variant="secondary">
+                  <span className="material-symbols-outlined text-[18px]">content_copy</span>
+                  <span>Copy Key</span>
+                </Button>
+                <p className="font-body-sm text-body-sm text-on-surface-variant text-center">
+                  Go to <code className="font-bold text-primary">/register</code> and enter this key with the student&apos;s name, email, and password to activate the account.
+                </p>
+                <Button className="w-full" onClick={closeInviteModal} variant="primary">
+                  Done
+                </Button>
+              </div>
+            ) : (
+              <LoadingBlock label="Generating access key…" />
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Batch Nudge Modal */}
+      {batchNudgeOpen && (
+        <div
+          aria-labelledby="batch-nudge-title"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-inverse-surface/40 backdrop-blur-sm"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) closeBatchNudgeModal()
+          }}
+          role="dialog"
+        >
+          <form
+            className="bg-surface-container-lowest rounded-[24px] border border-outline-variant/60 w-full max-w-md p-space-lg shadow-2xl flex flex-col gap-space-md"
+            onSubmit={submitBatchNudge}
+          >
+            <div className="flex items-start justify-between gap-space-sm">
+              <div>
+                <h3 className="font-headline-sm text-headline-sm text-on-surface" id="batch-nudge-title">
+                  Send Nudge to Filtered Students
+                </h3>
+                <p className="font-body-sm text-body-sm text-on-surface-variant">
+                  This message will be sent to the {pagedStudents.length} students currently shown.
+                </p>
+              </div>
+              <button
+                aria-label="Close batch nudge dialog"
+                className="min-w-[44px] min-h-[44px] rounded-full bg-surface-container hover:bg-surface-container-high flex items-center justify-center text-on-surface-variant"
+                disabled={sendingNudge}
+                onClick={closeBatchNudgeModal}
+                type="button"
+              >
+                <span className="material-symbols-outlined text-[20px]">close</span>
+              </button>
+            </div>
+
+            {nudgeError ? <DataError error={nudgeError} onRetry={submitBatchNudge} /> : null}
+            <label className="flex flex-col gap-1.5 font-label-md text-label-md text-on-surface" htmlFor="batch-nudge-message">
+              Message
+              <textarea
+                className="w-full bg-surface-container-low text-on-surface placeholder:text-on-surface-variant font-body-sm text-body-sm p-3 rounded-xl border border-outline-variant/60 focus:outline-none focus:ring-2 focus:ring-primary transition-all resize-none"
+                id="batch-nudge-message"
+                maxLength={2000}
+                placeholder="e.g. Don't forget to review `range()` before the quiz tomorrow!"
+                rows={5}
+                value={nudgeMessage}
+                onChange={(event) => setNudgeMessage(event.target.value)}
+              />
+            </label>
+            <Button
+              className="w-full"
+              disabled={sendingNudge || !nudgeMessage.trim() || pagedStudents.length === 0}
+              type="submit"
+              variant="primary"
+            >
+              <span className="material-symbols-outlined text-[18px]">
+                {sendingNudge ? 'progress_activity' : 'send'}
+              </span>
+              <span>{sendingNudge ? 'Sending Nudge…' : 'Send Nudge'}</span>
+            </Button>
+          </form>
+        </div>
+      )}
 
       {/* Floating Toast Confirmation */}
       <div

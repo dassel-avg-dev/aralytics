@@ -335,6 +335,12 @@ export const api = {
     students(query) {
       return apiRequest('/api/teacher/students', { query })
     },
+    inviteStudent() {
+      return apiRequest('/api/teacher/students/invite', { method: 'POST' })
+    },
+    batchNudge(payload) {
+      return apiRequest('/api/teacher/students/batch-nudge', { method: 'POST', body: payload })
+    },
     student(studentId) {
       return apiRequest(`/api/teacher/students/${studentId}`)
     },

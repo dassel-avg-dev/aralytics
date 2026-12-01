@@ -15,7 +15,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import ph.aralytics.backend.config.AralyticsProperties;
 import ph.aralytics.backend.domain.ClassEntity;
-import ph.aralytics.backend.domain.Concept;
 import ph.aralytics.backend.domain.Enrollment;
 import ph.aralytics.backend.domain.ProgressRecord;
 import ph.aralytics.backend.domain.Question;
@@ -108,7 +107,7 @@ public class QuizService {
 
     @Transactional
     public TeacherDtos.QuizSummary update(Long teacherId, Long quizId, TeacherDtos.UpdateQuizRequest request) {
-        Quiz quiz = ownedQuiz(teacherId, quizId);
+        Quiz quiz = ownedQuizForUpdate(teacherId, quizId);
         if (quiz.getStatus() != QuizStatus.DRAFT) {
             throw new ConflictException("Only DRAFT activities can be edited.");
         }
@@ -135,7 +134,7 @@ public class QuizService {
 
     @Transactional
     public TeacherDtos.PublishResponse publish(Long teacherId, Long quizId) {
-        Quiz quiz = ownedQuiz(teacherId, quizId);
+        Quiz quiz = ownedQuizForUpdate(teacherId, quizId);
         if (quiz.getStatus() != QuizStatus.DRAFT) {
             throw new ConflictException("Only DRAFT activities can be published.");
         }
@@ -271,6 +270,15 @@ public class QuizService {
         return quiz;
     }
 
+    private Quiz ownedQuizForUpdate(Long teacherId, Long quizId) {
+        Quiz quiz = quizRepository.findByIdForUpdate(quizId)
+                .orElseThrow(() -> new ResourceNotFoundException("Activity not found."));
+        if (!quiz.getCreatedBy().getId().equals(teacherId)) {
+            throw new ForbiddenOperationException("This activity belongs to another teacher.");
+        }
+        return quiz;
+    }
+
     private ClassEntity ownedClass(Long teacherId, Long classId) {
         ClassEntity clazz = classRepository.findById(classId)
                 .orElseThrow(() -> new ResourceNotFoundException("Class not found."));
@@ -321,17 +329,11 @@ public class QuizService {
             Set<String> seenConcepts = new LinkedHashSet<>();
             if (request.concepts() != null) {
                 for (String rawConcept : request.concepts()) {
-                    String name = rawConcept.trim();
-                    if (name.isEmpty() || !seenConcepts.add(name.toLowerCase(Locale.ROOT))) {
+                    String name = rawConcept.trim().toLowerCase(Locale.ROOT);
+                    if (name.isEmpty() || !seenConcepts.add(name)) {
                         continue;
                     }
-                    Concept concept = conceptRepository.findByNameIgnoreCase(name)
-                            .orElseGet(() -> {
-                                Concept created = new Concept();
-                                created.setName(name);
-                                return conceptRepository.save(created);
-                            });
-                    question.addConcept(concept);
+                    question.addConcept(conceptRepository.findOrCreateByName(name));
                 }
             }
             quiz.addQuestion(question);

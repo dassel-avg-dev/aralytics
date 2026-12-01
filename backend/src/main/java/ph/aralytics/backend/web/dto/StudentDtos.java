@@ -73,7 +73,7 @@ public final class StudentDtos {
 
     public record SubmitAnswer(
             @NotNull(message = "questionId is required") Long questionId,
-            String selectedOption) {
+            @Size(max = 16, message = "selectedOption must be at most 16 characters") String selectedOption) {
     }
 
     public record SubmitRequest(

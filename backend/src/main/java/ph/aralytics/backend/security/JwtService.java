@@ -25,6 +25,7 @@ public class JwtService {
     private static final String CLAIM_SCHOOL_ID = "schoolId";
     private static final String CLAIM_USERNAME = "username";
     private static final String CLAIM_EMAIL = "email";
+    private static final String CLAIM_TOKEN_VERSION = "tokenVersion";
 
     private final SecretKey signingKey;
     private final long expirationMinutes;
@@ -50,6 +51,7 @@ public class JwtService {
                 .claim(CLAIM_EMAIL, user.getEmail())
                 .claim(CLAIM_ROLE, user.getRole().name())
                 .claim(CLAIM_SCHOOL_ID, user.getSchool() == null ? null : user.getSchool().getId())
+                .claim(CLAIM_TOKEN_VERSION, user.getTokenVersion())
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(expiry))
                 .signWith(signingKey)
@@ -77,6 +79,11 @@ public class JwtService {
                 claims.get(CLAIM_EMAIL, String.class),
                 ph.aralytics.backend.domain.Role.valueOf(claims.get(CLAIM_ROLE, String.class)),
                 schoolId);
+    }
+
+    public int tokenVersion(Claims claims) {
+        Number version = claims.get(CLAIM_TOKEN_VERSION, Number.class);
+        return version == null ? -1 : version.intValue();
     }
 
     public Instant expirationOf(Claims claims) {

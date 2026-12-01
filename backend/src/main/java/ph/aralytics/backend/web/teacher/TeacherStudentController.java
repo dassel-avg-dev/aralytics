@@ -1,19 +1,25 @@
 package ph.aralytics.backend.web.teacher;
 
+import jakarta.validation.Valid;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import ph.aralytics.backend.exception.NotImplementedException;
 import ph.aralytics.backend.security.AuthenticatedPrincipal;
+import ph.aralytics.backend.service.AuthService;
 import ph.aralytics.backend.service.RosterService;
 import ph.aralytics.backend.web.dto.CommonDtos;
 import ph.aralytics.backend.web.dto.TeacherDtos;
@@ -24,9 +30,11 @@ import ph.aralytics.backend.web.dto.TeacherDtos;
 public class TeacherStudentController {
 
     private final RosterService rosterService;
+    private final AuthService authService;
 
-    public TeacherStudentController(RosterService rosterService) {
+    public TeacherStudentController(RosterService rosterService, AuthService authService) {
         this.rosterService = rosterService;
+        this.authService = authService;
     }
 
     @GetMapping
@@ -41,6 +49,15 @@ public class TeacherStudentController {
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size) {
         return rosterService.roster(principal.userId(), search, topic, status, page, size);
+    }
+
+    @PostMapping("/invite")
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasRole('TEACHER')")
+    @Operation(summary = "Invite a student and issue the demo activation key")
+    public TeacherDtos.InviteStudentResponse inviteStudent(
+            @AuthenticationPrincipal AuthenticatedPrincipal principal) {
+        return authService.inviteStudent(principal);
     }
 
     @GetMapping("/{studentId}")
@@ -69,10 +86,11 @@ public class TeacherStudentController {
 
     @PostMapping("/batch-nudge")
     @PreAuthorize("hasRole('TEACHER')")
-    @Operation(summary = "Send batch nudges (not implemented in the 40% milestone)")
-    public void batchNudge(@AuthenticationPrincipal AuthenticatedPrincipal principal) {
-        throw new NotImplementedException(
-                "Notification delivery is out of scope for the 40% milestone (PRD FR-NOT-01/02).");
+    @Operation(summary = "Send a message to students enrolled in the teacher's classes")
+    public void batchNudge(
+            @AuthenticationPrincipal AuthenticatedPrincipal principal,
+            @Valid @RequestBody TeacherDtos.BatchNudgeRequest request) {
+        rosterService.batchNudge(principal.userId(), request.studentIds(), request.message().trim());
     }
 
     @PutMapping("/{studentId}/private-log")

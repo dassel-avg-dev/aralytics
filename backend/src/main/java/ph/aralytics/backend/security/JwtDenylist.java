@@ -7,10 +7,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.stereotype.Component;
 
 /**
- * In-memory JWT denylist used by logout. This keeps the service stateless with respect to
- * sessions but is process-local: restarting the app forgets revocations, and multi-instance
- * deployments do not share them. Production should use Redis with TTL equal to the token
- * lifetime (documented in backend/README.md).
+ * In-memory JWT denylist used by logout. Token versions on the user are the primary
+ * revocation check; this list is only a secondary same-process guard. Restarting the app
+ * forgets it, and multiple instances do not share it.
  */
 @Component
 public class JwtDenylist {

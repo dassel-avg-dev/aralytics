@@ -9,18 +9,23 @@
 - **Node.js**: `v20.x` or later (`v22.x` recommended)
 - **npm**: `v10.x` or later
 - **Git**: `v2.40+`
-- **Backend**: JDK 21+ and PostgreSQL 16 on `localhost:5432` (databases `aralytics` and `aralytics_prod`, user/password `postgres`/`postgres`), or Docker to run `docker compose up -d` from the repository root (reads root `.env`).
+- **Backend**: JDK 21+ and PostgreSQL 16+ (19 works) on `localhost:5432` (databases `aralytics` and `aralytics_prod`, user `postgres`; set `DB_PASSWORD` for your local password, default `postgres`), or Docker to run `docker compose up -d` from the repository root (reads root `.env`).
 
 ---
 
 ## 2. Quick Start
 
 ```powershell
-# 1. Create root .env (set ENV=development or ENV=production)
+# 1. Create root .env (ENV=development keeps demo data; prod is the default when ENV is unset)
 Copy-Item .env.example .env
 
-# 2. Start PostgreSQL 16 + backend API (http://localhost:8080)
+# 2. Start PostgreSQL + backend API (http://localhost:8080)
 docker compose up -d --build
+
+# 2b. Or run the backend locally with the demo seed (explicit profiles):
+cd backend
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=dev,seed"
+cd ..
 
 # 3. Install frontend dependencies & start Vite dev server (http://localhost:3000)
 npm --prefix frontend install
@@ -41,6 +46,9 @@ When `ENV=development` (and not a production `vite build`), `/login` pre-fills d
 |---|---|---|---|---|
 | **Student** | `miguel@school.edu.ph` | `s2024-9102` | `student123` | `/student/dashboard` |
 | **Teacher / Educator** | `maria.santos@university.edu.ph` | `t2024-0104` | `teacher123` | `/teacher/dashboard` |
+| **Admin (mockup)** | `admin@school.edu.ph` | — | `admin123` | `/admin/dashboard` |
+
+> The Admin screen is a client-side mockup: `/admin/login` checks the credentials above locally and stores a fake `ADMIN` session; there is no admin API or backend role.
 
 > **Backend Required**: Sign In calls `POST /api/auth/login`; the app only navigates on a successful response and shows the API error otherwise.
 

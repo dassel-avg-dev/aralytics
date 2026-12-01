@@ -10,6 +10,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import io.jsonwebtoken.Claims;
+import ph.aralytics.backend.domain.User;
+import ph.aralytics.backend.repository.UserRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -20,10 +22,12 @@ public class JwtFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final JwtDenylist denylist;
+    private final UserRepository userRepository;
 
-    public JwtFilter(JwtService jwtService, JwtDenylist denylist) {
+    public JwtFilter(JwtService jwtService, JwtDenylist denylist, UserRepository userRepository) {
         this.jwtService = jwtService;
         this.denylist = denylist;
+        this.userRepository = userRepository;
     }
 
     @Override
@@ -37,6 +41,10 @@ public class JwtFilter extends OncePerRequestFilter {
                 if (!denylist.isRevoked(claims.getId())
                         && SecurityContextHolder.getContext().getAuthentication() == null) {
                     AuthenticatedPrincipal principal = jwtService.toPrincipal(claims);
+                    User user = userRepository.findById(principal.userId()).orElse(null);
+                    if (user == null || user.getTokenVersion() != jwtService.tokenVersion(claims)) {
+                        throw new IllegalArgumentException("Stale token version.");
+                    }
                     UsernamePasswordAuthenticationToken authentication =
                             new UsernamePasswordAuthenticationToken(
                                     principal,

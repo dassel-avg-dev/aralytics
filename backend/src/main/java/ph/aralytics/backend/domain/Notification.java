@@ -28,6 +28,11 @@ public class Notification {
     @JoinColumn(name = "userId", nullable = false)
     private User user;
 
+    private Long quizId;
+
+    @Column(nullable = false)
+    private String type = "SYSTEM";
+
     @Column(nullable = false, columnDefinition = "TEXT")
     private String message;
 
@@ -52,6 +57,22 @@ public class Notification {
 
     public void setUser(User user) {
         this.user = user;
+    }
+
+    public Long getQuizId() {
+        return quizId;
+    }
+
+    public void setQuizId(Long quizId) {
+        this.quizId = quizId;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
     }
 
     public String getMessage() {

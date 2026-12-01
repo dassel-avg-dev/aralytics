@@ -8,8 +8,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import ph.aralytics.backend.domain.Answer;
 import ph.aralytics.backend.domain.Question;
@@ -42,15 +44,17 @@ public class SubmissionPersistenceService {
     private final EnrollmentRepository enrollmentRepository;
     private final SubmissionRepository submissionRepository;
     private final AnswerRepository answerRepository;
+    private final TransactionTemplate transactionTemplate;
 
     public SubmissionPersistenceService(QuizRepository quizRepository, UserRepository userRepository,
             EnrollmentRepository enrollmentRepository, SubmissionRepository submissionRepository,
-            AnswerRepository answerRepository) {
+            AnswerRepository answerRepository, TransactionTemplate transactionTemplate) {
         this.quizRepository = quizRepository;
         this.userRepository = userRepository;
         this.enrollmentRepository = enrollmentRepository;
         this.submissionRepository = submissionRepository;
         this.answerRepository = answerRepository;
+        this.transactionTemplate = transactionTemplate;
     }
 
     @Transactional
@@ -75,9 +79,15 @@ public class SubmissionPersistenceService {
 
         Map<Long, Question> questionsById = quiz.getQuestions().stream()
                 .collect(java.util.stream.Collectors.toMap(Question::getId, question -> question));
-        for (Long questionId : selectedAnswers.keySet()) {
-            if (!questionsById.containsKey(questionId)) {
-                throw new BadRequestException("Question " + questionId + " does not belong to this activity.");
+        for (Map.Entry<Long, String> entry : selectedAnswers.entrySet()) {
+            Question question = questionsById.get(entry.getKey());
+            if (question == null) {
+                throw new BadRequestException("Question " + entry.getKey() + " does not belong to this activity.");
+            }
+            String selected = entry.getValue();
+            if (selected == null || question.getOptions().stream()
+                    .noneMatch(option -> option.key().equalsIgnoreCase(selected.trim()))) {
+                throw new BadRequestException("selectedOption must match one of the question option keys.");
             }
         }
 
@@ -98,7 +108,16 @@ public class SubmissionPersistenceService {
         submission.setQuiz(quiz);
         submission.setScore(score);
         submission.setSubmittedAt(OffsetDateTime.now(ZoneOffset.UTC));
-        submission = submissionRepository.save(submission);
+        try {
+            submission = submissionRepository.saveAndFlush(submission);
+        } catch (DataIntegrityViolationException exception) {
+            boolean alreadySubmitted = Boolean.TRUE.equals(transactionTemplate.execute(status ->
+                    submissionRepository.existsByStudentIdAndQuizId(studentId, quizId)));
+            if (alreadySubmitted) {
+                throw new ConflictException("This activity has already been submitted.");
+            }
+            throw exception;
+        }
 
         List<Answer> answers = new ArrayList<>();
         for (Question question : quiz.getQuestions()) {

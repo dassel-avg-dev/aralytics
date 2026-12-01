@@ -11,14 +11,20 @@ const NAV_ITEMS = [
   { path: '/teacher/settings', icon: 'settings', label: 'Settings' },
 ]
 
-export default function Sidebar({ open = false, onClose }) {
+const ADMIN_NAV_ITEMS = [
+  { path: '/admin/dashboard', icon: 'admin_panel_settings', label: 'Provisioning' },
+]
+
+export default function Sidebar({ open = false, onClose, role }) {
+  const isAdmin = role === 'ADMIN'
+  const items = isAdmin ? ADMIN_NAV_ITEMS : NAV_ITEMS
   const user = getStoredUser()
-  const displayName = user?.fullName || 'Teacher'
+  const displayName = user?.fullName || (isAdmin ? 'Administrator' : 'Teacher')
 
   const handleLogout = async (event) => {
     event.preventDefault()
     await logout()
-    window.location.assign('/login')
+    window.location.assign(isAdmin ? '/admin/login' : '/login')
   }
 
   return (
@@ -29,7 +35,7 @@ export default function Sidebar({ open = false, onClose }) {
     >
       <div className="flex flex-col">
         <div className="h-[72px] flex items-center justify-between px-space-lg gap-space-sm">
-          <BrandLogo to="/teacher/dashboard" />
+          <BrandLogo to={isAdmin ? '/admin/dashboard' : '/teacher/dashboard'} />
           {onClose && (
             <button
               aria-label="Close navigation"
@@ -44,8 +50,8 @@ export default function Sidebar({ open = false, onClose }) {
             </button>
           )}
         </div>
-        <nav aria-label="Teacher navigation" className="flex flex-col gap-space-xs px-space-md mt-space-sm">
-          {NAV_ITEMS.map((item) => (
+        <nav aria-label={isAdmin ? 'Admin navigation' : 'Teacher navigation'} className="flex flex-col gap-space-xs px-space-md mt-space-sm">
+          {items.map((item) => (
             <NavLink
               key={item.path}
               className={({ isActive }) =>
@@ -69,8 +75,8 @@ export default function Sidebar({ open = false, onClose }) {
       <div className="p-space-sm m-space-md rounded-2xl bg-surface-container-low border border-outline-variant/60 flex items-center justify-between gap-space-xs">
         <Link
           className="flex items-center gap-space-sm min-w-0 min-h-[44px] pl-1 rounded-xl"
-          title="View profile"
-          to="/profile"
+          title={isAdmin ? 'Provisioning' : 'View profile'}
+          to={isAdmin ? '/admin/dashboard' : '/profile'}
         >
           <Avatar name={displayName} size="sm" />
           <div className="flex flex-col min-w-0">
@@ -78,7 +84,7 @@ export default function Sidebar({ open = false, onClose }) {
               {displayName}
             </span>
             <span className="font-body-sm text-body-sm text-on-surface-variant truncate">
-              Instructor
+              {isAdmin ? 'School Administrator' : 'Instructor'}
             </span>
           </div>
         </Link>
@@ -87,7 +93,7 @@ export default function Sidebar({ open = false, onClose }) {
           className="min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-on-surface-variant hover:text-error hover:bg-danger-tint transition-colors shrink-0"
           onClick={handleLogout}
           title="Sign out"
-          to="/login"
+          to={isAdmin ? '/admin/login' : '/login'}
         >
           <span aria-hidden="true" className="material-symbols-outlined text-[20px]">
             logout

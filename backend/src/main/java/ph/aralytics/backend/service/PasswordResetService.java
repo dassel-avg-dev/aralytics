@@ -79,6 +79,7 @@ public class PasswordResetService {
 
         User user = reset.getUser();
         user.setPasswordHash(passwordEncoder.encode(newPassword));
+        user.setTokenVersion(user.getTokenVersion() + 1);
         userRepository.save(user);
         tokenRepository.delete(reset);
     }

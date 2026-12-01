@@ -15,6 +15,10 @@ import org.springframework.test.web.servlet.MvcResult;
 import com.fasterxml.jackson.databind.JsonNode;
 
 import ph.aralytics.backend.domain.PasswordResetToken;
+import ph.aralytics.backend.domain.Role;
+import ph.aralytics.backend.domain.User;
+import ph.aralytics.backend.domain.UserStatus;
+import ph.aralytics.backend.repository.ActivationKeyRepository;
 import ph.aralytics.backend.repository.PasswordResetTokenRepository;
 import ph.aralytics.backend.repository.UserRepository;
 import ph.aralytics.backend.support.AbstractApiIT;
@@ -34,6 +38,9 @@ class AuthFlowIT extends AbstractApiIT {
 
     @Autowired
     private PasswordResetTokenRepository passwordResetTokenRepository;
+
+    @Autowired
+    private ActivationKeyRepository activationKeyRepository;
 
     @Test
     void forgotPasswordIssuesTokenAndResetChangesPassword() throws Exception {
@@ -269,6 +276,55 @@ class AuthFlowIT extends AbstractApiIT {
                         "email", uniqueEmail("after-failure"),
                         "password", "Student123"))))
                 .andExpect(status().isCreated());
+    }
+
+    @Test
+    void teacherInviteIssuesKeyAndActivationCreatesStudent() throws Exception {
+        String teacherEmail = "maria.santos@university.edu.ph";
+        String teacherToken = login(teacherEmail, "teacher123");
+        Long schoolId = userRepository.findByEmailIgnoreCase(teacherEmail)
+                .orElseThrow().getSchool().getId();
+
+        MvcResult invite = mockMvc.perform(post("/api/teacher/students/invite")
+                .header(HttpHeaders.AUTHORIZATION, bearer(teacherToken)))
+                .andExpect(status().isCreated())
+                .andReturn();
+        assertThat(body(invite).path("accessKey").asText()).isEqualTo("KEY-8821-PY");
+        assertThat(activationKeyRepository.findFirstByAccessKeyAndSchoolIdAndRoleAndExpiresAtAfter(
+                "KEY-8821-PY", schoolId, Role.STUDENT,
+                OffsetDateTime.now(ZoneOffset.UTC))).isPresent();
+
+        String email = uniqueEmail("invited-student");
+        assertThat(userRepository.findByEmailIgnoreCase(email)).isEmpty();
+
+        MvcResult verify = mockMvc.perform(post("/api/auth/verify-key")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json(Map.of(
+                        "institutionCode", SCHOOL_CODE,
+                        "accessKey", "KEY-8821-PY",
+                        "role", "STUDENT"))))
+                .andExpect(status().isOk())
+                .andReturn();
+        String activationToken = body(verify).path("activationToken").asText();
+
+        MvcResult activate = mockMvc.perform(post("/api/auth/activate")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json(Map.of(
+                        "activationToken", activationToken,
+                        "fullName", "Invited Student",
+                        "email", email,
+                        "password", "Student123"))))
+                .andExpect(status().isCreated())
+                .andReturn();
+        assertThat(body(activate).path("token").asText()).isNotBlank();
+
+        User activated = userRepository.findByEmailIgnoreCase(email).orElseThrow();
+        assertThat(activated.getStatus()).isEqualTo(UserStatus.ACTIVE);
+        assertThat(activated.getSchool().getId()).isEqualTo(schoolId);
+        assertThat(activationKeyRepository.findFirstByAccessKeyAndSchoolIdAndRoleAndExpiresAtAfter(
+                "KEY-8821-PY", schoolId, Role.STUDENT,
+                OffsetDateTime.now(ZoneOffset.UTC))).isEmpty();
+        assertThat(login(email, "Student123")).isNotBlank();
     }
 
     @Test

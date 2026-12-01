@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { api } from '../../api/client'
 import { useApiResource } from '../../api/useApiResource'
@@ -65,9 +65,11 @@ export default function StudentLiveQuiz() {
   )
 
   const [answers, setAnswers] = useState({})
+  const answersRef = useRef({})
+  const pendingSaves = useRef({})
   const [current, setCurrent] = useState(0)
   const [seconds, setSeconds] = useState(0)
-  const [savingId, setSavingId] = useState(null)
+  const [savingIds, setSavingIds] = useState({})
   const [actionError, setActionError] = useState(null)
   const [submitting, setSubmitting] = useState(false)
   const [result, setResult] = useState(null)
@@ -75,6 +77,7 @@ export default function StudentLiveQuiz() {
   const questions = Array.isArray(quiz.data?.questions) ? quiz.data.questions : []
   const question = questions[current] || null
   const answeredCount = questions.filter((item) => answers[item.id]).length
+  const saving = Object.keys(savingIds).length > 0
 
   useEffect(() => {
     if (quiz.data?.submitted) return undefined
@@ -89,24 +92,43 @@ export default function StudentLiveQuiz() {
       if (item.savedAnswer) saved[item.id] = item.savedAnswer
     })
     setAnswers(saved)
+    answersRef.current = saved
   }, [quiz.data])
 
   async function chooseOption(optionKey) {
-    if (!question || quiz.data?.submitted || savingId) return
+    if (!question || quiz.data?.submitted) return
     const previous = answers[question.id]
     setAnswers((value) => ({ ...value, [question.id]: optionKey }))
-    setSavingId(question.id)
+    answersRef.current = { ...answersRef.current, [question.id]: optionKey }
+    setSavingIds((value) => ({ ...value, [question.id]: true }))
     setActionError(null)
-    try {
-      await api.student.saveAnswer(quizId, {
+    // Serialize saves per question so a slow request cannot overwrite a newer click.
+    const save = (pendingSaves.current[question.id] || Promise.resolve())
+      .catch(() => {})
+      .then(() => api.student.saveAnswer(quizId, {
         questionId: question.id,
         selectedOption: optionKey,
-      })
+      }))
+    pendingSaves.current[question.id] = save
+    try {
+      await save
     } catch (error) {
-      setAnswers((value) => ({ ...value, [question.id]: previous }))
+      setAnswers((value) => value[question.id] === optionKey
+        ? { ...value, [question.id]: previous }
+        : value)
+      if (answersRef.current[question.id] === optionKey) {
+        answersRef.current = { ...answersRef.current, [question.id]: previous }
+      }
       setActionError(error)
     } finally {
-      setSavingId(null)
+      if (pendingSaves.current[question.id] === save) {
+        delete pendingSaves.current[question.id]
+        setSavingIds((value) => {
+          const next = { ...value }
+          delete next[question.id]
+          return next
+        })
+      }
     }
   }
 
@@ -115,9 +137,10 @@ export default function StudentLiveQuiz() {
     setSubmitting(true)
     setActionError(null)
     try {
+      await Promise.all(Object.values(pendingSaves.current).map((save) => save.catch(() => {})))
       const payload = questions
-        .filter((item) => answers[item.id])
-        .map((item) => ({ questionId: item.id, selectedOption: answers[item.id] }))
+        .filter((item) => answersRef.current[item.id])
+        .map((item) => ({ questionId: item.id, selectedOption: answersRef.current[item.id] }))
       const response = await api.student.submit(quizId, payload)
       setResult(response)
       quiz.reload()
@@ -212,7 +235,7 @@ export default function StudentLiveQuiz() {
                   </span>
                   <span className="font-label-sm text-label-sm text-on-surface-variant tabular-nums">
                     {question.points} {question.points === 1 ? 'point' : 'points'}
-                    {savingId === question.id && ' · Saving…'}
+                    {savingIds[question.id] && ' · Saving…'}
                   </span>
                 </div>
                 <QuestionStem text={question.text} />
@@ -276,7 +299,7 @@ export default function StudentLiveQuiz() {
                     </Button>
                   ) : (
                     <Button
-                      disabled={submitting || answeredCount === 0}
+                      disabled={submitting || saving || answeredCount === 0}
                       onClick={submit}
                       variant="primary"
                     >
@@ -336,7 +359,7 @@ export default function StudentLiveQuiz() {
                 </div>
                 <Button
                   className="w-full"
-                  disabled={submitting || answeredCount === 0}
+                  disabled={submitting || saving || answeredCount === 0}
                   onClick={submit}
                   variant="primary"
                 >

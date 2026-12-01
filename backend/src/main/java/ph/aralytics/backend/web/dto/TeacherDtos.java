@@ -10,10 +10,21 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 public final class TeacherDtos {
 
     private TeacherDtos() {
+    }
+
+    public record InviteStudentResponse(String accessKey) {
+    }
+
+    public record BatchNudgeRequest(
+            @NotBlank(message = "Message is required")
+            @Size(max = 2000, message = "Message must be at most 2000 characters") String message,
+            @NotEmpty(message = "At least one student is required")
+            List<@NotNull(message = "studentIds cannot contain null") Long> studentIds) {
     }
 
     public record QuizQuestionRequest(

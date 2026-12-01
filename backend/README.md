@@ -3,7 +3,7 @@
 Spring Boot REST API for Aralytics: fixed-key account activation, stateless JWT auth, password reset and profile management, pilot inquiry capture, teacher activity authoring, the student quiz lifecycle with durable drafts, synchronous diagnostic feedback with practice drills, notifications, persistent teacher settings, CSV/PDF report exports, and student/teacher dashboards. Deferred post-MVP endpoints answer **501 Not Implemented** instead of returning fabricated data.
 
 - **Java 21**, **Spring Boot 3.4.13**, Maven wrapper (`./mvnw` / `mvnw.cmd`)
-- **PostgreSQL 16** via Spring Data JPA + **Flyway** migrations (`ddl-auto: validate`)
+- **PostgreSQL 16+** (19 in local dev) via Spring Data JPA + **Flyway** migrations (`ddl-auto: validate`)
 - **Spring Security** with BCrypt and JJWT 0.12.7 (stateless bearer tokens)
 - **Bean Validation**, RFC 7807 problem responses, springdoc OpenAPI (dev profile only)
 - **JUnit 5 + MockMvc + Testcontainers** (`./mvnw verify`)
@@ -23,7 +23,12 @@ backend/
 │   └── web/           # auth, public, student, teacher, notifications controllers + DTOs
 ├── src/main/resources/
 │   ├── application.yml, application-dev.yml, application-prod.yml, application-seed.yml
-│   ├── db/migration/V1__init_postgres.sql          # ERD schema (Flyway)
+│   ├── db/migration/V1__init_postgres.sql          # ERD schema baseline (Flyway)
+│   ├── db/migration/V3__add_activation_key_and_user_status.sql # invite keys + PENDING/ACTIVE status
+│   ├── db/migration/V4__activation_key_without_user.sql        # keys issued before registration need no user FK
+│   ├── db/migration/V5__add_token_version.sql                  # JWT revocation version on app_user
+│   ├── db/migration/V6__canonical_concept_names.sql            # lowercase + merge duplicate concept names
+│   ├── db/migration/V7__notification_quiz_reference.sql        # quizId + partial unique (quizId,userId) index
 │   ├── db/seed/V2__seed_dev_postgres.sql           # demo data (`seed` profile only)
 │   └── db/migration_mysql_legacy/                  # preserved MySQL history, not on the Flyway classpath
 ├── src/test/          # H2-backed MockMvc ITs + Docker-gated PostgreSQL migration IT
@@ -34,10 +39,10 @@ backend/
 
 All run modes read the single root `.env` file (copied from root `.env.example`):
 
-- `ENV=development` (default): Spring profiles `dev,seed` on `aralytics` DB (`V1` + `V2` seed, Swagger UI on, frontend demo prefill on).
-- `ENV=production`: Spring profile `prod` on `aralytics_prod` DB (`V1` schema only, Swagger UI off, `ProductionConfigGuard` enforced, frontend demo prefill off).
+- `prod` is the default when `ENV` is unset: Spring profile `prod` on `aralytics_prod` DB (`V1`–`V7` schema, Swagger UI off, `ProductionConfigGuard` enforced, frontend demo prefill off).
+- `ENV=development` (or explicit `-Dspring-boot.run.profiles=dev,seed`): Spring profiles `dev,seed` on `aralytics` DB (`V1`–`V7` schema + `V2` seed, Swagger UI on, frontend demo prefill on).
 
-To switch modes, edit `ENV=` in root `.env` and restart the app (`docker compose up -d` or restart Maven + Vite).
+To run locally with demo data, set `ENV=development` in root `.env` or pass the `dev,seed` profiles explicitly, then restart the app (`docker compose up -d` or restart Maven + Vite).
 
 ### Option A — Docker Compose (PostgreSQL + Backend API)
 
@@ -71,7 +76,7 @@ The API listens on `http://localhost:8080`; PostgreSQL 16 is exposed on `localho
    ```powershell
    cd backend
    Get-Content ..\.env | Where-Object { $_ -match '^[A-Za-z_][A-Za-z0-9_]*=.+' } | ForEach-Object { $k,$v = $_ -split '=',2; Set-Item "Env:$k" $v }
-   .\mvnw.cmd spring-boot:run
+   .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=dev,seed"   # local demo; omit only if .env sets ENV=development
    ```
 
    *(Empty `GMAIL_USERNAME` / `GMAIL_APP_PASSWORD` values in `dev` default cleanly to blank; in `production`, `ProductionConfigGuard` enforces a non-default `JWT_SECRET` of at least 32 bytes.)*
@@ -104,7 +109,7 @@ All runtime configuration is environment-overridable via the root `.env` (see ro
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `ENV` | `development` | `development` activates profile group `dev,seed` (`aralytics`); `production` activates `prod` (`aralytics_prod`) |
+| `ENV` | `prod` (when unset) | `development`/`dev` activates profile group `dev,seed` (`aralytics`); `production`/`prod` activates `prod` (`aralytics_prod`) |
 | `SERVER_PORT` | `8080` | HTTP port |
 | `DB_HOST` / `DB_PORT` | `localhost` / `5432` | PostgreSQL host and port (Compose overrides `DB_HOST=postgres`) |
 | `DB_URL` | `jdbc:postgresql://${DB_HOST}:${DB_PORT}/aralytics` | JDBC URL (defaults to `aralytics` in `dev` and `aralytics_prod` in `prod`) |
@@ -118,15 +123,15 @@ All runtime configuration is environment-overridable via the root `.env` (see ro
 | `INTERVENTION_THRESHOLD` | `70` | Mastery percentage below which a student is flagged |
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:3000` | Allowed browser origins (comma-separated) |
 | `FRONTEND_BASE_URL` | `http://localhost:3000` | Base URL embedded in password-reset links |
-| `SPRING_PROFILES_ACTIVE` | `${ENV:development}` | Driven by `ENV` via profile groups (`development`→`dev,seed`, `production`→`prod`); `ai` enables the LLM adapter |
+| `SPRING_PROFILES_ACTIVE` | `${ENV:prod}` | Driven by `ENV` via profile groups (`development`/`dev`→`dev,seed`, `production`/`prod`→`prod`); `ai` enables the LLM adapter |
 | `AI_BASE_URL` | _(empty)_ | Base URL for the `ai` profile adapter; empty or failure falls back to the mock engine |
 
 Profiles:
 
-- **default** — migrations only, Swagger disabled, mock diagnostic engine.
-- **dev** — migrations + Swagger UI, debug logging for `ph.aralytics.backend`.
-- **seed** — adds the demo rows; used as `dev,seed` locally and refused in `prod`.
-- **prod** — migrations only, Swagger disabled, INFO logging, rejects the default JWT secret.
+- **default** — resolves to `prod` when `ENV` is unset: migrations only, Swagger disabled, mock diagnostic engine.
+- **dev** — migrations + Swagger UI, debug logging for `ph.aralytics.backend`; `ProductionConfigGuard` skips the JWT check and logs a development-secret warning.
+- **seed** — adds the demo rows; used as `dev,seed` locally and refused only when combined with `prod`.
+- **prod** — migrations only, Swagger disabled, INFO logging; `ProductionConfigGuard` allows `prod`, `test`, `dev`, and `seed` to start, but only `prod` enforces a non-default `JWT_SECRET` of at least 32 bytes.
 - **ai** — swaps in `LlmDiagnosticEngine`, which POSTs the scored request to
   `${AI_BASE_URL}/diagnose` and falls back to the mock engine on timeout/failure. No real
   model is wired yet.
@@ -140,12 +145,12 @@ All request/response bodies are JSON. Authenticated routes require
 
 | Method | Path | Auth | Notes |
 |---|---|---|---|
-| `POST` | `/api/auth/verify-key` | public | `{institutionCode, accessKey, role}` → single-use `activationToken`, role, school name. No account is created. Rate-limited (`429`). |
-| `POST` | `/api/auth/activate` | public | `{activationToken, fullName, email, password, username?}` → `201` + JWT, user, classes. Links the new account to a class/enrollment. |
+| `POST` | `/api/auth/verify-key` | public | Step 1 of activation: `{institutionCode, accessKey, role}` → single-use `activationToken`, role, school name. Accepts seeded school keys or unexpired teacher-issued invite keys. No account is created. Rate-limited (`429`). |
+| `POST` | `/api/auth/activate` | public | Step 2 of activation: `{activationToken, fullName, email, password, username?}` → `201` + JWT, user, classes. Consumes a teacher-issued invite row once, links the account to a class/enrollment; duplicate email → `409`, username matching an email → `400`. |
 | `POST` | `/api/auth/login` | public | `{identifier, password}` where identifier is email or username → JWT, user, classes. Rate-limited (`429`). |
 | `POST` | `/api/auth/forgot-password` | public | `{email}` → `204`; issues a short-lived reset token and sends reset email when SMTP is configured. |
 | `POST` | `/api/auth/reset-password` | public | `{token, newPassword}` → `204`; consumes the reset token and updates the password hash. |
-| `POST` | `/api/auth/logout` | bearer | `204`; adds the JWT to an in-memory denylist. |
+| `POST` | `/api/auth/logout` | bearer | `204`; denylists the JWT and increments the user's token version to revoke other outstanding tokens. |
 | `GET` | `/api/auth/me` | bearer | Current user, school, and linked classes. |
 | `GET` | `/api/auth/profile` | bearer | Read current user's profile details. |
 | `PUT` | `/api/auth/profile` | bearer | Update current user's profile details. |
@@ -178,6 +183,7 @@ All request/response bodies are JSON. Authenticated routes require
 | `POST` | `/api/teacher/activities/{activityId}/publish` | DRAFT → PUBLISHED; makes it visible to enrolled students. |
 | `GET` | `/api/teacher/dashboard?section=&concept=` | Cohort KPIs, completion rate, students below the intervention threshold, class concept mastery. |
 | `GET` | `/api/teacher/students?search=&topic=&status=below\|above&page=1&size=20` | Paginated roster restricted to the teacher's own students. |
+| `POST` | `/api/teacher/students/invite` | Empty payload; `201` + `accessKey` (demo student key, 7-day expiry). Start of the two-step student activation flow. |
 | `GET` | `/api/teacher/students/{studentId}` | Student deep-dive: average, concept mastery, feedback delivered to the student. |
 | `GET` | `/api/teacher/students/{studentId}/diagnostic` | Same diagnostic drill-down (alias used by the frontend). |
 | `GET` | `/api/teacher/reports/export-csv?topic=` | Download class roster and scores as UTF-8 CSV. |
@@ -196,8 +202,10 @@ Deferred teacher routes (return **501 Not Implemented**): `POST /api/teacher/act
   plus the role's issued access key. Keys are compared in constant time. A short-lived,
   single-use activation token is returned; `activate` consumes it and hashes the password with
   BCrypt (cost 10).
-- **Stateless JWT** (`HS256`, `sub` = user id, `role`, `schoolId`). `JwtFilter` validates the
-  signature/expiry and rejects denylisted tokens. There are no server sessions.
+- **Stateless JWT** (`HS256`, `sub` = user id, `role`, `schoolId`, `tokenVersion`). `JwtFilter`
+  validates the signature/expiry and checks the `tokenVersion` claim against `app_user`; logout,
+  password change, and password reset increment that version to revoke older tokens. The in-memory
+  denylist is only a secondary same-process guard. There are no server sessions.
 - **Role rules** are enforced twice: route rules in `SecurityConfig` (`/api/student/**` →
   `ROLE_STUDENT`, `/api/teacher/**` → `ROLE_TEACHER`) and `@PreAuthorize` on every handler.
 - **Ownership checks** live in the service layer as well as the controllers: teachers can only
@@ -212,10 +220,12 @@ Deferred teacher routes (return **501 Not Implemented**): `POST /api/teacher/act
 
 ## Data model & design decisions
 
-- `V1__init_postgres.sql` is the schema authority: 19 tables covering the ERD plus the later
-  activation/settings/draft/inquiry tables. The physical user table is `app_user` because `USER` is
-  reserved in PostgreSQL; the former MySQL migrations are preserved under
-  `db/migration_mysql_legacy` but are not on the Flyway classpath.
+- `V1__init_postgres.sql` is the baseline schema (19 tables covering the ERD plus the later
+  activation/settings/draft/inquiry tables); `V3`–`V7` add teacher invite keys and user status,
+  drop the pre-registration user FK, add the JWT token version, canonicalize concept names, and
+  dedupe assignment notifications. The physical user table is `app_user` because `USER` is reserved
+  in PostgreSQL; the former MySQL migrations are preserved under `db/migration_mysql_legacy` but are
+  not on the Flyway classpath.
 - Two additive pieces were needed beyond the base ERD and are called out in the migration:
   `SCHOOL.institutionCode` (unique; used by activation) and `QUESTION_CONCEPT` (per-question
   concept tags required by the diagnostic engine).
@@ -252,11 +262,11 @@ feedback source can change without touching services:
 
 | Status | When |
 |---|---|
-| `400` | Validation failure, empty/duplicate/foreign answers, bad query parameters |
-| `401` | Invalid credentials, expired/denylisted/missing token, invalid or reused activation token |
+| `400` | Validation failure, empty/duplicate/foreign answers, invalid `selectedOption` key, username matching an email, bad query parameters |
+| `401` | Invalid credentials, expired/denylisted/stale-version/missing token, invalid or reused activation token |
 | `403` | Wrong role, teacher accessing another teacher's activity, student reading another student's feedback, non-enrolled student |
 | `404` | Missing resource or a published-only route hit by a draft |
-| `409` | Re-submitting an already-submitted quiz |
+| `409` | Re-submitting an already-submitted quiz, activating with an email that already exists |
 | `429` | Too many failed auth attempts (`AuthRateLimiter`: 5/min per IP + identifier) |
 | `501` | Endpoint intentionally deferred beyond the current MVP |
 
@@ -291,10 +301,12 @@ These are intentional, documented gaps rather than silent failures:
 - **Deferred teacher endpoints return 501**: AI activity generation (`ai-generate`), batch
   diagnostics (`diagnostics/run`), dashboard CSV export (`dashboard/export-csv`), student nudges
   (`nudge` / `batch-nudge`), and private teacher notes (`private-log`).
-- **In-memory state**: JWT denylist (logout), single-use activation tokens, and `AuthRateLimiter`
-  counters live in process memory. They reset on restart and are not shared across multiple
+- **In-memory state**: the JWT denylist is a secondary same-process guard (token versions on
+  `app_user` are the primary revocation mechanism); single-use activation tokens and `AuthRateLimiter`
+  counters also live in process memory. They reset on restart and are not shared across multiple
   instances; multi-instance production needs Redis (or DB tables). Quiz drafts are persisted in
-  `QUIZ_DRAFT` (last-write-wins per student/quiz).
+  `QUIZ_DRAFT` (last-write-wins per student/quiz). Teacher invites reuse one demo key for all
+  students; use per-invite keys with delivery before production.
 - **No refresh tokens**; clients re-authenticate when the JWT expires (default 2h).
 - **Feedback generation is synchronous** on submit (mock engine is fast). A real model needs a
   queue/worker, retry policy, and observability; the `PENDING` + `retry` contract already

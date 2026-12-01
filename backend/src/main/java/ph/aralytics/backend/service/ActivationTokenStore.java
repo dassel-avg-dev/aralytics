@@ -14,12 +14,12 @@ import ph.aralytics.backend.domain.Role;
 /**
  * Short-lived, single-use activation tokens. Kept in memory for the 40% milestone; in a
  * multi-instance production deployment this belongs in Redis or a dedicated table with a
- * TTL. The issued access key itself is never stored in the token.
+ * TTL. The verified access key travels with the token so activation can match invite records.
  */
 @Component
 public class ActivationTokenStore {
 
-    public record PendingActivation(String token, Long schoolId, Role role, Instant expiresAt) {
+    public record PendingActivation(String token, Long schoolId, Role role, String accessKey, Instant expiresAt) {
     }
 
     private final Map<String, PendingActivation> tokens = new ConcurrentHashMap<>();
@@ -29,9 +29,10 @@ public class ActivationTokenStore {
         this.properties = properties;
     }
 
-    public PendingActivation issue(Long schoolId, Role role) {
+    public PendingActivation issue(Long schoolId, Role role, String accessKey) {
         Instant expiresAt = Instant.now().plusSeconds(properties.activation().tokenTtlMinutes() * 60);
-        PendingActivation pending = new PendingActivation(UUID.randomUUID().toString(), schoolId, role, expiresAt);
+        PendingActivation pending =
+                new PendingActivation(UUID.randomUUID().toString(), schoolId, role, accessKey, expiresAt);
         tokens.put(pending.token(), pending);
         return pending;
     }

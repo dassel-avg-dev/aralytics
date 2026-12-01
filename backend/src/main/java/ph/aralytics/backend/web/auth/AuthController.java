@@ -82,8 +82,9 @@ public class AuthController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("isAuthenticated()")
     @Operation(summary = "Revoke the current JWT (in-memory denylist for the 40% milestone)")
-    public void logout(@RequestHeader(value = "Authorization", required = false) String authorization) {
-        authService.logout(authorization);
+    public void logout(@AuthenticationPrincipal AuthenticatedPrincipal principal,
+            @RequestHeader(value = "Authorization", required = false) String authorization) {
+        authService.logout(authorization, principal);
     }
 
     @GetMapping("/me")

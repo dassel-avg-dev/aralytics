@@ -22,6 +22,9 @@ import StudentsMasteryRoster from './screens/teacher/StudentsMasteryRoster'
 import ActivitiesQuizManagement from './screens/teacher/ActivitiesQuizManagement'
 import ClassReportsLearningAnalytics from './screens/teacher/ClassReportsLearningAnalytics'
 import TeacherClassroomSettings from './screens/teacher/TeacherClassroomSettings'
+// Admin demo (/admin/*)
+import AdminDashboard from './screens/admin/AdminDashboard'
+import AdminLoginScreen from './screens/admin/AdminLoginScreen'
 // Shared
 import ForbiddenScreen from './screens/shared/ForbiddenScreen'
 import ProfileScreen from './screens/shared/ProfileScreen'
@@ -31,7 +34,8 @@ function RequireAuth({ role, children }) {
   const session = getSession()
 
   if (!session?.token) {
-    return <Navigate replace state={{ from: location.pathname }} to="/login" />
+    const loginPath = role === 'ADMIN' ? '/admin/login' : '/login'
+    return <Navigate replace state={{ from: location.pathname }} to={loginPath} />
   }
 
   const userRole = session.user?.role
@@ -53,6 +57,7 @@ function AppShell({ children }) {
   const { pathname } = useLocation()
   const session = getSession()
   const role = session?.token ? session?.user?.role : null
+  const inAdminApp = role === 'ADMIN' && pathname.startsWith('/admin/')
   const inTeacherApp =
     role === 'TEACHER' && (pathname.startsWith('/teacher/') || pathname === '/profile')
   const inStudentApp =
@@ -62,11 +67,11 @@ function AppShell({ children }) {
     return <StudentShell>{children}</StudentShell>
   }
 
-  if (!inTeacherApp) return children
+  if (!inTeacherApp && !inAdminApp) return children
 
   return (
     <>
-      <Sidebar open={navOpen} onClose={() => setNavOpen(false)} />
+      <Sidebar open={navOpen} onClose={() => setNavOpen(false)} role={role} />
       {navOpen && (
         <div
           className="fixed inset-0 bg-inverse-surface/40 backdrop-blur-xs z-40 lg:hidden transition-opacity duration-300"
@@ -74,7 +79,7 @@ function AppShell({ children }) {
         ></div>
       )}
       <div className="lg:pl-[250px]">
-        <TopBar onMenu={() => setNavOpen(true)} />
+        <TopBar onMenu={() => setNavOpen(true)} role={role} />
         <main className="relative pt-[72px] bg-surface min-h-screen">{children}</main>
       </div>
     </>
@@ -111,6 +116,10 @@ export default function App() {
           <Route element={<RequireAuth role="TEACHER"><ClassReportsLearningAnalytics /></RequireAuth>} path="/teacher/reports" />
           <Route element={<RequireAuth role="TEACHER"><TeacherClassroomSettings /></RequireAuth>} path="/teacher/settings" />
           <Route element={<Navigate replace to="/teacher/dashboard" />} path="/teacher" />
+
+          {/* Admin demo */}
+          <Route element={<AdminLoginScreen />} path="/admin/login" />
+          <Route element={<RequireAuth role="ADMIN"><AdminDashboard /></RequireAuth>} path="/admin/dashboard" />
 
           {/* Shared pages */}
           <Route element={<ForbiddenScreen />} path="/forbidden" />

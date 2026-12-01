@@ -9,4 +9,6 @@ import ph.aralytics.backend.domain.Notification;
 public interface NotificationRepository extends JpaRepository<Notification, Long> {
 
     List<Notification> findAllByUserIdOrderByScheduledAtDesc(Long userId);
+
+    boolean existsByQuizIdAndUserId(Long quizId, Long userId);
 }

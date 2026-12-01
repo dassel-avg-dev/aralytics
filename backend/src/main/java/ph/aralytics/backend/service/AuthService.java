@@ -7,41 +7,51 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Locale;
 
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import io.jsonwebtoken.Claims;
+import ph.aralytics.backend.domain.ActivationKey;
 import ph.aralytics.backend.domain.ClassEntity;
 import ph.aralytics.backend.domain.Enrollment;
 import ph.aralytics.backend.domain.Role;
 import ph.aralytics.backend.domain.School;
 import ph.aralytics.backend.domain.User;
+import ph.aralytics.backend.domain.UserStatus;
 import ph.aralytics.backend.exception.BadRequestException;
 import ph.aralytics.backend.exception.ConflictException;
 import ph.aralytics.backend.exception.InvalidCredentialsException;
 import ph.aralytics.backend.exception.ResourceNotFoundException;
+import ph.aralytics.backend.repository.ActivationKeyRepository;
 import ph.aralytics.backend.repository.ClassRepository;
 import ph.aralytics.backend.repository.EnrollmentRepository;
 import ph.aralytics.backend.repository.SchoolRepository;
 import ph.aralytics.backend.repository.UserRepository;
 import ph.aralytics.backend.security.AuthRateLimiter;
 import ph.aralytics.backend.security.JwtDenylist;
+import ph.aralytics.backend.security.AuthenticatedPrincipal;
 import ph.aralytics.backend.security.JwtService;
 import ph.aralytics.backend.web.dto.AuthDtos;
+import ph.aralytics.backend.web.dto.TeacherDtos;
 
 @Service
 public class AuthService {
+
+    private static final String DEMO_STUDENT_ACCESS_KEY = "KEY-8821-PY";
 
     private final SchoolRepository schoolRepository;
     private final UserRepository userRepository;
     private final ClassRepository classRepository;
     private final EnrollmentRepository enrollmentRepository;
+    private final ActivationKeyRepository activationKeyRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final JwtDenylist jwtDenylist;
@@ -52,13 +62,14 @@ public class AuthService {
 
     public AuthService(SchoolRepository schoolRepository, UserRepository userRepository,
             ClassRepository classRepository, EnrollmentRepository enrollmentRepository,
-            PasswordEncoder passwordEncoder, JwtService jwtService, JwtDenylist jwtDenylist,
-            ActivationTokenStore activationTokenStore, AuthenticationManager authenticationManager,
-            DtoMapper dtoMapper, AuthRateLimiter authRateLimiter) {
+            ActivationKeyRepository activationKeyRepository, PasswordEncoder passwordEncoder,
+            JwtService jwtService, JwtDenylist jwtDenylist, ActivationTokenStore activationTokenStore,
+            AuthenticationManager authenticationManager, DtoMapper dtoMapper, AuthRateLimiter authRateLimiter) {
         this.schoolRepository = schoolRepository;
         this.userRepository = userRepository;
         this.classRepository = classRepository;
         this.enrollmentRepository = enrollmentRepository;
+        this.activationKeyRepository = activationKeyRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.jwtDenylist = jwtDenylist;
@@ -81,21 +92,47 @@ public class AuthService {
                     return new InvalidCredentialsException("Invalid institution code or access key.");
                 });
 
+        String accessKey = request.accessKey() == null
+                ? ""
+                : request.accessKey().trim().toUpperCase(Locale.ROOT);
         String expectedHash = role == Role.STUDENT
                 ? school.getStudentActivationKeyHash()
                 : school.getTeacherActivationKeyHash();
-        if (!keyMatches(request.accessKey(), expectedHash)) {
+        boolean issuedKey = activationKeyRepository.existsByAccessKeyAndSchoolIdAndRoleAndExpiresAtAfter(
+                accessKey, school.getId(), role, OffsetDateTime.now(ZoneOffset.UTC));
+        if (!issuedKey && !keyMatches(accessKey, expectedHash)) {
             authRateLimiter.recordFailure(request.institutionCode());
             throw new InvalidCredentialsException("Invalid institution code or access key.");
         }
 
-        ActivationTokenStore.PendingActivation pending = activationTokenStore.issue(school.getId(), role);
+        ActivationTokenStore.PendingActivation pending =
+                activationTokenStore.issue(school.getId(), role, accessKey);
         return new AuthDtos.VerifyKeyResponse(
                 pending.token(),
                 OffsetDateTime.ofInstant(pending.expiresAt(), ZoneOffset.UTC),
                 role.name(),
                 school.getName(),
                 school.getInstitutionCode());
+    }
+
+    @Transactional
+    public TeacherDtos.InviteStudentResponse inviteStudent(AuthenticatedPrincipal principal) {
+        if (principal.schoolId() == null) {
+            throw new BadRequestException("Teacher is not linked to a school.");
+        }
+        if (!schoolRepository.existsById(principal.schoolId())) {
+            throw new ResourceNotFoundException("School not found for this teacher.");
+        }
+
+        ActivationKey key = new ActivationKey();
+        // shortcut: one demo key is reused for all invites; use per-invite keys + delivery before production.
+        key.setAccessKey(DEMO_STUDENT_ACCESS_KEY);
+        key.setSchoolId(principal.schoolId());
+        key.setRole(Role.STUDENT);
+        key.setExpiresAt(OffsetDateTime.now(ZoneOffset.UTC).plusDays(7));
+        activationKeyRepository.save(key);
+
+        return new TeacherDtos.InviteStudentResponse(DEMO_STUDENT_ACCESS_KEY);
     }
 
     @Transactional
@@ -107,29 +144,46 @@ public class AuthService {
         School school = schoolRepository.findById(pending.schoolId())
                 .orElseThrow(() -> new ResourceNotFoundException("School not found for this activation token."));
 
-        String email = request.email().trim().toLowerCase();
+        String email = request.email().trim().toLowerCase(Locale.ROOT);
+        String requestedUsername = request.username() == null ? "" : request.username().trim();
+        OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
         if (userRepository.existsByEmailIgnoreCase(email)) {
             throw new ConflictException("An account with this email already exists.");
         }
-
+        if (userRepository.existsByEmailIgnoreCase(requestedUsername)) {
+            throw new BadRequestException("Username must not match an email address.");
+        }
+        // Seeded school keys have no invite row; a teacher-issued key is consumed once.
+        ActivationKey invitation = activationKeyRepository
+                .findAvailableForUpdate(pending.accessKey(), school.getId(), pending.role(), now)
+                .orElse(null);
         User user = new User();
         user.setEmail(email);
-        user.setUsername(uniqueUsername(request.username(), email));
+        user.setUsername(uniqueUsername(requestedUsername, email));
         user.setFullName(request.fullName().trim());
         user.setPasswordHash(passwordEncoder.encode(request.password()));
         user.setSchool(school);
         user.setRole(pending.role());
-        user.setCreatedAt(OffsetDateTime.now(ZoneOffset.UTC));
+        user.setStatus(UserStatus.ACTIVE);
+        user.setCreatedAt(now);
 
-        // Consume only after every validation above passes; a rejected attempt keeps the token.
+        User activated;
+        try {
+            activated = userRepository.saveAndFlush(user);
+        } catch (DataIntegrityViolationException exception) {
+            throw new ConflictException("An account with this email or username already exists.");
+        }
+        // Consume only after the user is stored; a rejected attempt keeps the token.
         if (activationTokenStore.consume(request.activationToken()).isEmpty()) {
             throw new InvalidCredentialsException(
                     "Activation token is invalid, expired, or has already been used.");
         }
-        user = userRepository.save(user);
-        final User activated = user;
+        if (invitation != null) {
+            activationKeyRepository.delete(invitation);
+        }
 
-        if (pending.role() == Role.STUDENT) {
+        if (pending.role() == Role.STUDENT
+                && enrollmentRepository.findAllByStudentId(activated.getId()).isEmpty()) {
             ClassEntity clazz = classRepository.findAllBySchoolIdOrderByIdAsc(school.getId()).stream()
                     .findFirst()
                     .orElseGet(() -> {
@@ -139,10 +193,10 @@ public class AuthService {
                         return classRepository.save(created);
                     });
             Enrollment enrollment = new Enrollment();
-            enrollment.setStudent(user);
+            enrollment.setStudent(activated);
             enrollment.setClazz(clazz);
             enrollmentRepository.save(enrollment);
-        } else {
+        } else if (pending.role() == Role.TEACHER) {
             ClassEntity clazz = classRepository
                     .findFirstBySchoolIdAndTeacherIsNullOrderByIdAsc(school.getId())
                     .orElseGet(() -> {
@@ -151,11 +205,11 @@ public class AuthService {
                         created.setSchool(school);
                         return created;
                     });
-            clazz.setTeacher(user);
+            clazz.setTeacher(activated);
             classRepository.save(clazz);
         }
 
-        return authResponse(user);
+        return authResponse(activated);
     }
 
     @Transactional
@@ -169,9 +223,13 @@ public class AuthService {
             throw new InvalidCredentialsException("Invalid email/username or password.");
         }
 
-        User user = userRepository.findByEmailIgnoreCaseOrUsername(
-                request.identifier().trim(), request.identifier().trim())
+        String identifier = request.identifier().trim();
+        User user = userRepository.findByEmailIgnoreCase(identifier)
+                .or(() -> userRepository.findByUsername(identifier))
                 .orElseThrow(() -> new InvalidCredentialsException("Invalid email/username or password."));
+        if (user.getStatus() == UserStatus.PENDING) {
+            throw new InvalidCredentialsException("Invalid email/username or password.");
+        }
         user.setLastLogin(OffsetDateTime.now(ZoneOffset.UTC));
         return authResponse(user);
     }
@@ -188,6 +246,9 @@ public class AuthService {
         String username = request.username() == null ? "" : request.username().trim();
         if (username.isEmpty()) {
             throw new BadRequestException("Username is required.");
+        }
+        if (userRepository.existsByEmailIgnoreCase(username)) {
+            throw new BadRequestException("Username must not match an email address.");
         }
         userRepository.findByUsername(username)
                 .filter(existing -> !existing.getId().equals(userId))
@@ -214,6 +275,7 @@ public class AuthService {
             throw new BadRequestException("New password must be 8-72 characters and contain at least one number.");
         }
         user.setPasswordHash(passwordEncoder.encode(newPassword));
+        user.setTokenVersion(user.getTokenVersion() + 1);
         userRepository.save(user);
     }
 
@@ -224,13 +286,19 @@ public class AuthService {
         return new AuthDtos.MeResponse(dtoMapper.toUserSummary(user), classesFor(user));
     }
 
-    public void logout(String bearerToken) {
+    public void logout(String bearerToken, AuthenticatedPrincipal principal) {
         if (bearerToken == null || !bearerToken.startsWith("Bearer ")) {
             return;
         }
         try {
             Claims claims = jwtService.parse(bearerToken.substring(7).trim());
             jwtDenylist.revoke(claims.getId(), jwtService.expirationOf(claims));
+            if (principal != null) {
+                userRepository.findById(principal.userId()).ifPresent(user -> {
+                    user.setTokenVersion(user.getTokenVersion() + 1);
+                    userRepository.save(user);
+                });
+            }
         } catch (Exception ignored) {
             // Logout is idempotent: an invalid or already-expired token needs no revocation.
         }

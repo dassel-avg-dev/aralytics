@@ -65,7 +65,7 @@ Students learning to code often receive feedback that is generic or arrives too 
 | Styling | `tailwindcss@^4` + `@tailwindcss/vite` | Tokens configured via `@theme` in `frontend/src/index.css` |
 | Linter | `oxlint` | `npm run lint` inside `frontend/` |
 | Backend | Spring Boot `3.4.13`, Java `21` | `backend/`; Maven wrapper, Spring Web/JPA/Security/Validation/Actuator |
-| Database | PostgreSQL `16`, Flyway `10` | ERD schema in `backend/src/main/resources/db/migration`; dev-only seed; legacy MySQL SQL kept under `db/migration_mysql_legacy` |
+| Database | PostgreSQL `19` (16+), Flyway `10` | ERD schema in `backend/src/main/resources/db/migration`; dev-only seed; legacy MySQL SQL kept under `db/migration_mysql_legacy` |
 | Auth | Spring Security + JJWT `0.12.7` | Stateless HS256 JWT, BCrypt, fixed-key activation (no public signup) |
 | API docs | springdoc `2.8.17` | Swagger UI only under the `dev` profile |
 | Backend tests | JUnit 5, MockMvc, Testcontainers | `./mvnw verify` in `backend/`; PostgreSQL migration IT is Docker-gated |
@@ -94,8 +94,8 @@ with an adapter stub that falls back to it. See [backend/README.md](./backend/RE
 ### Prerequisites
 
 - JDK 21+ and Node.js 20+ / npm 10+
-- PostgreSQL 16 reachable on port 5432, or Docker
-- Copy the root `.env.example` to `.env` (`Copy-Item .env.example .env`). Both `docker compose` (at repo root) and Vite (`frontend/`) read this single `.env` automatically.
+- PostgreSQL 19 (or 16+) reachable on port 5432, or Docker
+- Copy the root `.env.example` to `.env` (`Copy-Item .env.example .env`). Set `DB_PASSWORD` to your local PostgreSQL password (default `postgres`). Both `docker compose` (at repo root) and Vite (`frontend/`) read this single `.env` automatically.
 - `GMAIL_USERNAME` and `GMAIL_APP_PASSWORD` are optional in `ENV=development` (blank by default so the API starts without SMTP credentials; set a Gmail App Password, not your account password, to test password-reset email).
 
 ### One-click launch (Windows)
@@ -127,10 +127,10 @@ When `ENV=development` during `npm run dev`, the login screen pre-fills the seed
 
 ### Backend (`ENV=development` vs `ENV=production`)
 
-Requires JDK 21+ and PostgreSQL 16 (or Docker). The API runs at `http://localhost:8080`. One `ENV` variable in the root `.env` controls both backend and frontend and keeps `dev,seed` (`aralytics` DB, `V1` + `V2`) isolated from `prod` (`aralytics_prod` DB, `V1` only) so switching modes avoids Flyway validation conflicts:
+Requires JDK 21+ and PostgreSQL 16+ (19 in local dev, or Docker). The API runs at `http://localhost:8080`. One `ENV` variable in the root `.env` controls both backend and frontend and keeps `dev,seed` (`aralytics` DB, `V1`–`V7` + `V2` seed) isolated from `prod` (`aralytics_prod` DB, `V1`–`V7` schema only) so switching modes avoids Flyway validation conflicts:
 
-- `ENV=development` (default): activates Spring profiles `dev,seed` on `aralytics` (Swagger UI + demo accounts).
-- `ENV=production`: activates Spring profile `prod` on `aralytics_prod` (schema-only, Swagger disabled, `ProductionConfigGuard` enforced — `JWT_SECRET` must be >= 32 bytes).
+- `ENV=development` (explicit; `prod` is the default when `ENV` is unset): activates Spring profiles `dev,seed` on `aralytics` (Swagger UI + demo accounts).
+- `ENV=production`: activates Spring profile `prod` on `aralytics_prod` (schema-only, Swagger disabled, `ProductionConfigGuard` enforced — `JWT_SECRET` must be a unique secret of at least 32 bytes).
 
 ```powershell
 # Option 1: Docker Compose (at repo root — reads root .env automatically)

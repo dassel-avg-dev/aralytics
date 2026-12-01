@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import ph.aralytics.backend.domain.Notification;
 import ph.aralytics.backend.domain.Quiz;
+import ph.aralytics.backend.domain.QuizStatus;
 import ph.aralytics.backend.domain.Submission;
 import ph.aralytics.backend.domain.User;
 import ph.aralytics.backend.repository.EnrollmentRepository;
@@ -32,11 +33,16 @@ public class NotificationService {
 
     @Transactional
     public void assignmentPublished(Quiz quiz) {
+        if (quiz.getStatus() != QuizStatus.PUBLISHED) {
+            return;
+        }
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
         String due = quiz.getDueDate() == null ? "" : " Due " + quiz.getDueDate().toLocalDate() + ".";
         String message = "New activity \"" + quiz.getTitle() + "\" in " + quiz.getClazz().getName() + "." + due;
         List<Notification> notifications = enrollmentRepository.findAllByClazzId(quiz.getClazz().getId()).stream()
-                .map(enrollment -> notification(enrollment.getStudent(), message, now))
+                .filter(enrollment -> !notificationRepository.existsByQuizIdAndUserId(
+                        quiz.getId(), enrollment.getStudent().getId()))
+                .map(enrollment -> notification(enrollment.getStudent(), quiz.getId(), message, now))
                 .toList();
         notificationRepository.saveAll(notifications);
     }
@@ -54,7 +60,20 @@ public class NotificationService {
         String message = submission.getStudent().getFullName() + " submitted \""
                 + submission.getQuiz().getTitle() + "\" with a score of "
                 + submission.getScore().stripTrailingZeros().toPlainString() + "%.";
-        notificationRepository.save(notification(teacher, message, OffsetDateTime.now(ZoneOffset.UTC)));
+        notificationRepository.save(notification(teacher, null, message, OffsetDateTime.now(ZoneOffset.UTC)));
+    }
+
+    @Transactional
+    public void batchNudge(List<User> students, String message) {
+        OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
+        List<Notification> notifications = students.stream()
+                .map(student -> {
+                    Notification item = notification(student, null, message, now);
+                    item.setType("NUDGE");
+                    return item;
+                })
+                .toList();
+        notificationRepository.saveAll(notifications);
     }
 
     @Transactional(readOnly = true)
@@ -69,9 +88,10 @@ public class NotificationService {
                 .toList();
     }
 
-    private Notification notification(User user, String message, OffsetDateTime now) {
+    private Notification notification(User user, Long quizId, String message, OffsetDateTime now) {
         Notification notification = new Notification();
         notification.setUser(user);
+        notification.setQuizId(quizId);
         notification.setMessage(message);
         notification.setRead(false);
         notification.setScheduledAt(now);

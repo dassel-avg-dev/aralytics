@@ -5,11 +5,9 @@ import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import ph.aralytics.backend.exception.BadRequestException;
-import ph.aralytics.backend.exception.ConflictException;
 import ph.aralytics.backend.web.dto.StudentDtos;
 
 @Service
@@ -40,12 +38,7 @@ public class SubmissionService {
             selectedAnswers.put(answer.questionId(), answer.selectedOption());
         }
 
-        SubmissionPersistenceService.Outcome outcome;
-        try {
-            outcome = persistenceService.create(studentId, quizId, selectedAnswers);
-        } catch (DataIntegrityViolationException exception) {
-            throw new ConflictException("This activity has already been submitted.");
-        }
+        SubmissionPersistenceService.Outcome outcome = persistenceService.create(studentId, quizId, selectedAnswers);
 
         String feedbackStatus = "PENDING";
         StudentDtos.FeedbackView feedback = null;

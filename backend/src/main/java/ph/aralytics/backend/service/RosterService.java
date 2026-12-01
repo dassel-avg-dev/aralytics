@@ -49,12 +49,13 @@ public class RosterService {
     private final FeedbackService feedbackService;
     private final DtoMapper dtoMapper;
     private final TeacherSettingsService teacherSettingsService;
+    private final NotificationService notificationService;
 
     public RosterService(ClassRepository classRepository, EnrollmentRepository enrollmentRepository,
             QuizRepository quizRepository, SubmissionRepository submissionRepository,
             ProgressRecordRepository progressRecordRepository, FeedbackRepository feedbackRepository,
             UserRepository userRepository, FeedbackService feedbackService, DtoMapper dtoMapper,
-            TeacherSettingsService teacherSettingsService) {
+            TeacherSettingsService teacherSettingsService, NotificationService notificationService) {
         this.classRepository = classRepository;
         this.enrollmentRepository = enrollmentRepository;
         this.quizRepository = quizRepository;
@@ -65,6 +66,7 @@ public class RosterService {
         this.feedbackService = feedbackService;
         this.dtoMapper = dtoMapper;
         this.teacherSettingsService = teacherSettingsService;
+        this.notificationService = notificationService;
     }
 
     @Transactional(readOnly = true)
@@ -230,6 +232,21 @@ public class RosterService {
                 averageScore(submissions),
                 masteryList(progressRecordRepository.findAllByStudentIdOrderByConceptNameAsc(studentId), null),
                 feedback);
+    }
+
+    @Transactional
+    public void batchNudge(Long teacherId, List<Long> studentIds, String message) {
+        List<Long> uniqueIds = studentIds.stream().distinct().toList();
+        List<Long> classIds = classRepository.findAllByTeacherIdOrderByIdAsc(teacherId).stream()
+                .map(ClassEntity::getId)
+                .toList();
+        List<User> students = userRepository.findAllById(uniqueIds);
+        Set<Long> ownedStudentIds = enrolledStudents(classIds).keySet();
+        if (students.size() != uniqueIds.size()
+                || students.stream().anyMatch(student -> !ownedStudentIds.contains(student.getId()))) {
+            throw new ForbiddenOperationException("One or more students are not enrolled in your classes.");
+        }
+        notificationService.batchNudge(students, message);
     }
 
     // ---------------------------------------------------------------- helpers
