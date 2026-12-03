@@ -18,7 +18,7 @@ Owns the repository itself and the project's day-to-day coordination: repo setti
 
 ### Frontend Developer(s)
 
-Owns the React 19 + Vite 8 + Tailwind CSS v4 app in `frontend/`, building and maintaining the 17 routed screens (public/auth, shared, student, teacher) per `HANDOFF.md`: React 19 functional components + hooks, Tailwind v4 theme tokens in `frontend/src/index.css`, Material Symbols icons, and responsive behavior. Keeps screens consistent with the design system and passes lint/build before every PR.
+Owns the React 19 + Vite 8 + Tailwind CSS v4 app in `frontend/`, building and maintaining the 19 routed screens (public/auth, shared, student, teacher, admin mockup) per `HANDOFF.md`: React 19 functional components + hooks, Tailwind v4 theme tokens in `frontend/src/index.css`, Material Symbols icons, and responsive behavior. Keeps screens consistent with the design system and passes lint/build before every PR.
 
 ### Backend & AI Engineer
 
