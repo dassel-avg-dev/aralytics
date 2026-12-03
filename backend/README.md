@@ -29,6 +29,7 @@ backend/
 │   ├── db/migration/V5__add_token_version.sql                  # JWT revocation version on app_user
 │   ├── db/migration/V6__canonical_concept_names.sql            # lowercase + merge duplicate concept names
 │   ├── db/migration/V7__notification_quiz_reference.sql        # quizId + partial unique (quizId,userId) index
+│   ├── db/migration/V8__notification_type.sql      # notification type (SYSTEM/NUDGE)
 │   ├── db/seed/V2__seed_dev_postgres.sql           # demo data (`seed` profile only)
 │   └── db/migration_mysql_legacy/                  # preserved MySQL history, not on the Flyway classpath
 ├── src/test/          # H2-backed MockMvc ITs + Docker-gated PostgreSQL migration IT
@@ -39,8 +40,8 @@ backend/
 
 All run modes read the single root `.env` file (copied from root `.env.example`):
 
-- `prod` is the default when `ENV` is unset: Spring profile `prod` on `aralytics_prod` DB (`V1`–`V7` schema, Swagger UI off, `ProductionConfigGuard` enforced, frontend demo prefill off).
-- `ENV=development` (or explicit `-Dspring-boot.run.profiles=dev,seed`): Spring profiles `dev,seed` on `aralytics` DB (`V1`–`V7` schema + `V2` seed, Swagger UI on, frontend demo prefill on).
+- `prod` is the default when `ENV` is unset: Spring profile `prod` on `aralytics_prod` DB (`V1`–`V8` schema, Swagger UI off, `ProductionConfigGuard` enforced, frontend demo prefill off).
+- `ENV=development` (or explicit `-Dspring-boot.run.profiles=dev,seed`): Spring profiles `dev,seed` on `aralytics` DB (`V1`–`V8` schema + `V2` seed, Swagger UI on, frontend demo prefill on).
 
 To run locally with demo data, set `ENV=development` in root `.env` or pass the `dev,seed` profiles explicitly, then restart the app (`docker compose up -d` or restart Maven + Vite).
 
@@ -186,6 +187,7 @@ All request/response bodies are JSON. Authenticated routes require
 | `POST` | `/api/teacher/students/invite` | Empty payload; `201` + `accessKey` (demo student key, 7-day expiry). Start of the two-step student activation flow. |
 | `GET` | `/api/teacher/students/{studentId}` | Student deep-dive: average, concept mastery, feedback delivered to the student. |
 | `GET` | `/api/teacher/students/{studentId}/diagnostic` | Same diagnostic drill-down (alias used by the frontend). |
+| `POST` | `/api/teacher/students/batch-nudge` | `{message, studentIds}`; validates teacher ownership, creates `NUDGE` notifications for owned students. |
 | `GET` | `/api/teacher/reports/export-csv?topic=` | Download class roster and scores as UTF-8 CSV. |
 | `GET` | `/api/teacher/reports/export-pdf?section=&topic=` | Download cohort analytics PDF. |
 | `GET` / `PUT` | `/api/teacher/settings` | Read or update persisted teacher settings (intervention threshold, feedback tone; creates defaults on first read). |
@@ -193,7 +195,7 @@ All request/response bodies are JSON. Authenticated routes require
 
 Deferred teacher routes (return **501 Not Implemented**): `POST /api/teacher/activities/ai-generate`,
 `POST /api/teacher/diagnostics/run`, `GET /api/teacher/dashboard/export-csv`,
-`POST /api/teacher/students/{studentId}/nudge`, `POST /api/teacher/students/batch-nudge`,
+`POST /api/teacher/students/{studentId}/nudge`,
 `PUT /api/teacher/students/{studentId}/private-log`.
 
 ## Security model
@@ -299,9 +301,9 @@ exists to exercise the real migrations.
 These are intentional, documented gaps rather than silent failures:
 
 - **Deferred teacher endpoints return 501**: AI activity generation (`ai-generate`), batch
-  diagnostics (`diagnostics/run`), dashboard CSV export (`dashboard/export-csv`), student nudges
-  (`nudge` / `batch-nudge`), and private teacher notes (`private-log`).
-- **In-memory state**: the JWT denylist is a secondary same-process guard (token versions on
+  diagnostics (`diagnostics/run`), dashboard CSV export (`dashboard/export-csv`), single-student nudge
+  (`nudge`), and private teacher notes (`private-log`).
+- **In-memory state (deliberate 40% scope decision)**: the JWT denylist is a secondary same-process guard (token versions on
   `app_user` are the primary revocation mechanism); single-use activation tokens and `AuthRateLimiter`
   counters also live in process memory. They reset on restart and are not shared across multiple
   instances; multi-instance production needs Redis (or DB tables). Quiz drafts are persisted in

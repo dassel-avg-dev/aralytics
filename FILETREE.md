@@ -36,6 +36,7 @@ aralytics/
 │   │   ├── db/migration/V5__add_token_version.sql                  # Token version for JWT revocation
 │   │   ├── db/migration/V6__canonical_concept_names.sql            # Lowercase concept names, merge duplicates
 │   │   ├── db/migration/V7__notification_quiz_reference.sql        # quizId + dedupe index per quiz/student
+│   │   ├── db/migration/V8__notification_type.sql                 # Notification type (SYSTEM/NUDGE)
 │   │   ├── db/seed/V2__seed_dev_postgres.sql         # Demo school/users/class/activities/submission/feedback
 │   │   └── db/migration_mysql_legacy/                # Preserved MySQL V1-V7/V9 history, not on Flyway classpath
 │   ├── src/main/java/ph/aralytics/backend/
@@ -51,7 +52,7 @@ aralytics/
 │   └── src/test/
 │       ├── java/ph/aralytics/backend/
 │       │   ├── ai/MockDiagnosticEngineTest.java      # Feedback length, concepts, fallback, no answer leakage
-│       │   ├── it/                                   # AuthFlowIT, QuizLifecycleIT, AuthorizationIT, SubmitIdempotencyIT, EndToEndPostgresTest
+│       │   ├── it/                                   # AuthFlowIT, PilotInquiryIT, QuizLifecycleIT, AuthorizationIT, SubmitIdempotencyIT, TeacherNudgeIT, EndToEndPostgresTest
 │       │   └── support/AbstractApiIT.java            # Shared MockMvc, activation, login, and authoring helpers
 │       └── resources/
 │           ├── application-test.yml                  # H2 PostgreSQL-mode datasource, Hibernate create-drop, Flyway off

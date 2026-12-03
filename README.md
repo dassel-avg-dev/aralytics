@@ -127,7 +127,7 @@ When `ENV=development` during `npm run dev`, the login screen pre-fills the seed
 
 ### Backend (`ENV=development` vs `ENV=production`)
 
-Requires JDK 21+ and PostgreSQL 16+ (19 in local dev, or Docker). The API runs at `http://localhost:8080`. One `ENV` variable in the root `.env` controls both backend and frontend and keeps `dev,seed` (`aralytics` DB, `V1`–`V7` + `V2` seed) isolated from `prod` (`aralytics_prod` DB, `V1`–`V7` schema only) so switching modes avoids Flyway validation conflicts:
+Requires JDK 21+ and PostgreSQL 16+ (19 in local dev, or Docker). The API runs at `http://localhost:8080`. One `ENV` variable in the root `.env` controls both backend and frontend and keeps `dev,seed` (`aralytics` DB, `V1`–`V8` + `V2` seed) isolated from `prod` (`aralytics_prod` DB, `V1`–`V8` schema only) so switching modes avoids Flyway validation conflicts:
 
 - `ENV=development` (explicit; `prod` is the default when `ENV` is unset): activates Spring profiles `dev,seed` on `aralytics` (Swagger UI + demo accounts).
 - `ENV=production`: activates Spring profile `prod` on `aralytics_prod` (schema-only, Swagger disabled, `ProductionConfigGuard` enforced — `JWT_SECRET` must be a unique secret of at least 32 bytes).

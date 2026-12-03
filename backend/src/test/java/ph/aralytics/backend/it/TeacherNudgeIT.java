@@ -91,4 +91,56 @@ class TeacherNudgeIT extends AbstractApiIT {
 
         assertThat(notificationRepository.findAllByUserIdOrderByScheduledAtDesc(foreignId)).isEmpty();
     }
+
+    @Test
+    void batchNudgeRejectsOversizedStudentList() throws Exception {
+        String teacherToken = login("maria.santos@university.edu.ph", "teacher123");
+        List<Long> tooManyIds = new java.util.ArrayList<>();
+        for (long id = 1; id <= 501; id++) {
+            tooManyIds.add(id);
+        }
+
+        mockMvc.perform(post("/api/teacher/students/batch-nudge")
+                .header(HttpHeaders.AUTHORIZATION, bearer(teacherToken))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json(Map.of(
+                        "message", "Too many students",
+                        "studentIds", tooManyIds))))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void batchNudgeRollsBackWhenAnyStudentIsForeign() throws Exception {
+        String teacherToken = login("maria.santos@university.edu.ph", "teacher123");
+        long ownedId = userRepository.findByEmailIgnoreCase("miguel@school.edu.ph").orElseThrow().getId();
+        User foreign = new User();
+        String suffix = UUID.randomUUID().toString().substring(0, 8);
+        foreign.setUsername("mixed-" + suffix);
+        foreign.setEmail(uniqueEmail("mixed-foreign"));
+        foreign.setFullName("Mixed Foreign Learner");
+        foreign.setPasswordHash("unused");
+        foreign.setRole(Role.STUDENT);
+        foreign.setStatus(UserStatus.ACTIVE);
+        foreign.setCreatedAt(OffsetDateTime.now(ZoneOffset.UTC));
+        foreign.setTokenVersion(0);
+        long foreignId = userRepository.saveAndFlush(foreign).getId();
+        String message = "Mixed rollback " + suffix;
+        long before = notificationRepository.findAllByUserIdOrderByScheduledAtDesc(ownedId).stream()
+                .filter(item -> message.equals(item.getMessage()))
+                .count();
+
+        mockMvc.perform(post("/api/teacher/students/batch-nudge")
+                .header(HttpHeaders.AUTHORIZATION, bearer(teacherToken))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json(Map.of(
+                        "message", message,
+                        "studentIds", List.of(ownedId, foreignId)))))
+                .andExpect(status().isForbidden());
+
+        long after = notificationRepository.findAllByUserIdOrderByScheduledAtDesc(ownedId).stream()
+                .filter(item -> message.equals(item.getMessage()))
+                .count();
+        assertThat(after).isEqualTo(before);
+        assertThat(notificationRepository.findAllByUserIdOrderByScheduledAtDesc(foreignId)).isEmpty();
+    }
 }

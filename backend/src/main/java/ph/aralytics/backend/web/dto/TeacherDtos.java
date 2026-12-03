@@ -24,6 +24,7 @@ public final class TeacherDtos {
             @NotBlank(message = "Message is required")
             @Size(max = 2000, message = "Message must be at most 2000 characters") String message,
             @NotEmpty(message = "At least one student is required")
+            @Size(max = 500, message = "At most 500 students can be nudged at once")
             List<@NotNull(message = "studentIds cannot contain null") Long> studentIds) {
     }
 

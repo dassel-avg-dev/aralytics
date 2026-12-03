@@ -2,7 +2,9 @@ package ph.aralytics.backend.service;
 
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,15 +38,24 @@ public class NotificationService {
         if (quiz.getStatus() != QuizStatus.PUBLISHED) {
             return;
         }
+        List<User> students = enrollmentRepository.findAllByClazzId(quiz.getClazz().getId()).stream()
+                .map(enrollment -> enrollment.getStudent())
+                .toList();
+        if (students.isEmpty()) {
+            return;
+        }
+        Set<Long> notified = new HashSet<>(notificationRepository.findUserIdsByQuizIdAndUserIdIn(
+                quiz.getId(), students.stream().map(User::getId).toList()));
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
         String due = quiz.getDueDate() == null ? "" : " Due " + quiz.getDueDate().toLocalDate() + ".";
         String message = "New activity \"" + quiz.getTitle() + "\" in " + quiz.getClazz().getName() + "." + due;
-        List<Notification> notifications = enrollmentRepository.findAllByClazzId(quiz.getClazz().getId()).stream()
-                .filter(enrollment -> !notificationRepository.existsByQuizIdAndUserId(
-                        quiz.getId(), enrollment.getStudent().getId()))
-                .map(enrollment -> notification(enrollment.getStudent(), quiz.getId(), message, now))
+        List<Notification> notifications = students.stream()
+                .filter(student -> !notified.contains(student.getId()))
+                .map(student -> notification(student, quiz.getId(), message, now))
                 .toList();
-        notificationRepository.saveAll(notifications);
+        if (!notifications.isEmpty()) {
+            notificationRepository.saveAll(notifications);
+        }
     }
 
     @Transactional

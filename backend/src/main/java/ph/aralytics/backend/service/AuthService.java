@@ -286,22 +286,24 @@ public class AuthService {
         return new AuthDtos.MeResponse(dtoMapper.toUserSummary(user), classesFor(user));
     }
 
+    @Transactional
     public void logout(String bearerToken, AuthenticatedPrincipal principal) {
         if (bearerToken == null || !bearerToken.startsWith("Bearer ")) {
-            return;
+            throw new BadRequestException("Authorization bearer token is required.");
         }
+        if (principal == null) {
+            throw new BadRequestException("Authenticated principal is required.");
+        }
+        Claims claims;
         try {
-            Claims claims = jwtService.parse(bearerToken.substring(7).trim());
-            jwtDenylist.revoke(claims.getId(), jwtService.expirationOf(claims));
-            if (principal != null) {
-                userRepository.findById(principal.userId()).ifPresent(user -> {
-                    user.setTokenVersion(user.getTokenVersion() + 1);
-                    userRepository.save(user);
-                });
-            }
-        } catch (Exception ignored) {
-            // Logout is idempotent: an invalid or already-expired token needs no revocation.
+            claims = jwtService.parse(bearerToken.substring(7).trim());
+        } catch (RuntimeException exception) {
+            throw new BadRequestException("Invalid Authorization bearer token.");
         }
+        if (userRepository.incrementTokenVersion(principal.userId()) == 0) {
+            throw new ResourceNotFoundException("User not found for this token.");
+        }
+        jwtDenylist.revoke(claims.getId(), jwtService.expirationOf(claims));
     }
 
     private AuthDtos.AuthResponse authResponse(User user) {
