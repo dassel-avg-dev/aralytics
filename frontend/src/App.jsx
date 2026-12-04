@@ -22,19 +22,21 @@ import StudentsMasteryRoster from './screens/teacher/StudentsMasteryRoster'
 import ActivitiesQuizManagement from './screens/teacher/ActivitiesQuizManagement'
 import ClassReportsLearningAnalytics from './screens/teacher/ClassReportsLearningAnalytics'
 import TeacherClassroomSettings from './screens/teacher/TeacherClassroomSettings'
-// Admin demo (/admin/*)
+// Admin demo (/admin/*, dev only)
 import AdminDashboard from './screens/admin/AdminDashboard'
 import AdminLoginScreen from './screens/admin/AdminLoginScreen'
 // Shared
 import ForbiddenScreen from './screens/shared/ForbiddenScreen'
 import ProfileScreen from './screens/shared/ProfileScreen'
 
+const IS_DEV = import.meta.env.DEV
+
 function RequireAuth({ role, children }) {
   const location = useLocation()
   const session = getSession()
 
   if (!session?.token) {
-    const loginPath = role === 'ADMIN' ? '/admin/login' : '/login'
+    const loginPath = IS_DEV && role === 'ADMIN' ? '/admin/login' : '/login'
     return <Navigate replace state={{ from: location.pathname }} to={loginPath} />
   }
 
@@ -57,7 +59,7 @@ function AppShell({ children }) {
   const { pathname } = useLocation()
   const session = getSession()
   const role = session?.token ? session?.user?.role : null
-  const inAdminApp = role === 'ADMIN' && pathname.startsWith('/admin/')
+  const inAdminApp = IS_DEV && role === 'ADMIN' && pathname.startsWith('/admin/')
   const inTeacherApp =
     role === 'TEACHER' && (pathname.startsWith('/teacher/') || pathname === '/profile')
   const inStudentApp =
@@ -117,9 +119,9 @@ export default function App() {
           <Route element={<RequireAuth role="TEACHER"><TeacherClassroomSettings /></RequireAuth>} path="/teacher/settings" />
           <Route element={<Navigate replace to="/teacher/dashboard" />} path="/teacher" />
 
-          {/* Admin demo */}
-          <Route element={<AdminLoginScreen />} path="/admin/login" />
-          <Route element={<RequireAuth role="ADMIN"><AdminDashboard /></RequireAuth>} path="/admin/dashboard" />
+          {/* Admin demo (dev only) */}
+          {IS_DEV && <Route element={<AdminLoginScreen />} path="/admin/login" />}
+          {IS_DEV && <Route element={<RequireAuth role="ADMIN"><AdminDashboard /></RequireAuth>} path="/admin/dashboard" />}
 
           {/* Shared pages */}
           <Route element={<ForbiddenScreen />} path="/forbidden" />

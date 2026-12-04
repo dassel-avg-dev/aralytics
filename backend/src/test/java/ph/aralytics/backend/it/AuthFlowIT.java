@@ -43,6 +43,7 @@ class AuthFlowIT extends AbstractApiIT {
     private ActivationKeyRepository activationKeyRepository;
 
     @Test
+    @DirtiesContext(methodMode = DirtiesContext.MethodMode.BEFORE_METHOD)
     void forgotPasswordIssuesTokenAndResetChangesPassword() throws Exception {
         String email = uniqueEmail("reset");
         activateAccount("STUDENT", email, "Reset Student", "Student123");
@@ -66,7 +67,8 @@ class AuthFlowIT extends AbstractApiIT {
     }
 
     @Test
-    void forgotPasswordIsRateLimitedPerEmailAndIp() throws Exception {
+    @DirtiesContext(methodMode = DirtiesContext.MethodMode.BEFORE_METHOD)
+    void forgotPasswordIsRateLimitedPerIp() throws Exception {
         String email = uniqueEmail("rate-limit");
 
         for (int attempt = 0; attempt < 5; attempt++) {
@@ -79,6 +81,22 @@ class AuthFlowIT extends AbstractApiIT {
         mockMvc.perform(post("/api/auth/forgot-password")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json(Map.of("email", email))))
+                .andExpect(status().isTooManyRequests());
+    }
+
+    @Test
+    @DirtiesContext(methodMode = DirtiesContext.MethodMode.BEFORE_METHOD)
+    void resetPasswordFailuresAreRateLimitedPerIp() throws Exception {
+        for (int attempt = 0; attempt < 5; attempt++) {
+            mockMvc.perform(post("/api/auth/reset-password")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json(Map.of("token", "bad-token-" + attempt, "newPassword", "Newpass123"))))
+                    .andExpect(status().isBadRequest());
+        }
+
+        mockMvc.perform(post("/api/auth/reset-password")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json(Map.of("token", "bad-token-final", "newPassword", "Newpass123"))))
                 .andExpect(status().isTooManyRequests());
     }
 

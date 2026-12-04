@@ -140,6 +140,11 @@ public class FeedbackService {
                 .findAllByStudentIdOrderByGeneratedAtDesc(studentId).stream()
                 .collect(Collectors.toMap(item -> item.getSubmission().getId(), item -> item, (a, b) -> a));
         List<ProgressRecord> progress = progressRecordRepository.findAllByStudentIdOrderByConceptNameAsc(studentId);
+        List<Long> feedbackIds = feedbackBySubmission.values().stream().map(Feedback::getId).toList();
+        Map<Long, List<FeedbackConcept>> conceptsByFeedback = feedbackIds.isEmpty()
+                ? Map.of()
+                : feedbackConceptRepository.findAllByFeedback_IdIn(feedbackIds).stream()
+                        .collect(Collectors.groupingBy(link -> link.getFeedback().getId()));
         String needle = search == null ? "" : search.trim().toLowerCase(Locale.ROOT);
 
         List<StudentDtos.FeedbackHistoryItem> items = submissions.stream()
@@ -150,7 +155,7 @@ public class FeedbackService {
                     List<CommonDtos.ConceptMastery> concepts = feedback == null
                             ? List.of()
                             : dtoMapper.toFeedbackView(feedback,
-                                    feedbackConceptRepository.findAllByFeedback_Id(feedback.getId()), progress)
+                                    conceptsByFeedback.getOrDefault(feedback.getId(), List.of()), progress)
                                     .concepts();
                     return new StudentDtos.FeedbackHistoryItem(
                             submission.getId(),

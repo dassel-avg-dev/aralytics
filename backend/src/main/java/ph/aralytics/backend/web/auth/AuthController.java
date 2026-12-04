@@ -63,8 +63,8 @@ public class AuthController {
     @Operation(summary = "Email a 15-minute password reset link",
             description = "Always returns 204 so callers cannot tell whether the email is registered.")
     public void forgotPassword(@Valid @RequestBody AuthDtos.ForgotPasswordRequest request) {
-        authRateLimiter.check(request.email());
-        authRateLimiter.recordFailure(request.email());
+        authRateLimiter.check("forgot-password");
+        authRateLimiter.recordAttempt("forgot-password");
         passwordResetService.requestReset(request.email());
     }
 
@@ -72,10 +72,13 @@ public class AuthController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Set a new password using a reset token")
     public void resetPassword(@Valid @RequestBody AuthDtos.ResetPasswordRequest request) {
-        // Brute force varies the token, so bucket reset attempts per IP instead of per token.
         authRateLimiter.check("reset-password");
-        authRateLimiter.recordFailure("reset-password");
-        passwordResetService.resetPassword(request.token(), request.newPassword());
+        try {
+            passwordResetService.resetPassword(request.token(), request.newPassword());
+        } catch (RuntimeException exception) {
+            authRateLimiter.recordFailure("reset-password");
+            throw exception;
+        }
     }
 
     @PostMapping("/logout")

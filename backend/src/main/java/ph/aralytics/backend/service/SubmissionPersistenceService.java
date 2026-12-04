@@ -2,6 +2,7 @@ package ph.aralytics.backend.service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.sql.SQLException;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
@@ -11,7 +12,6 @@ import java.util.Map;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.support.TransactionTemplate;
 
 import ph.aralytics.backend.domain.Answer;
 import ph.aralytics.backend.domain.Question;
@@ -44,17 +44,15 @@ public class SubmissionPersistenceService {
     private final EnrollmentRepository enrollmentRepository;
     private final SubmissionRepository submissionRepository;
     private final AnswerRepository answerRepository;
-    private final TransactionTemplate transactionTemplate;
 
     public SubmissionPersistenceService(QuizRepository quizRepository, UserRepository userRepository,
             EnrollmentRepository enrollmentRepository, SubmissionRepository submissionRepository,
-            AnswerRepository answerRepository, TransactionTemplate transactionTemplate) {
+            AnswerRepository answerRepository) {
         this.quizRepository = quizRepository;
         this.userRepository = userRepository;
         this.enrollmentRepository = enrollmentRepository;
         this.submissionRepository = submissionRepository;
         this.answerRepository = answerRepository;
-        this.transactionTemplate = transactionTemplate;
     }
 
     @Transactional
@@ -111,9 +109,7 @@ public class SubmissionPersistenceService {
         try {
             submission = submissionRepository.saveAndFlush(submission);
         } catch (DataIntegrityViolationException exception) {
-            boolean alreadySubmitted = Boolean.TRUE.equals(transactionTemplate.execute(status ->
-                    submissionRepository.existsByStudentIdAndQuizId(studentId, quizId)));
-            if (alreadySubmitted) {
+            if (isUniqueViolation(exception)) {
                 throw new ConflictException("This activity has already been submitted.");
             }
             throw exception;
@@ -132,5 +128,16 @@ public class SubmissionPersistenceService {
         answerRepository.saveAll(answers);
 
         return new Outcome(submission.getId(), score, totalPoints, earnedPoints);
+    }
+
+    private boolean isUniqueViolation(Throwable exception) {
+        Throwable current = exception;
+        while (current != null) {
+            if (current instanceof SQLException sql && "23505".equals(sql.getSQLState())) {
+                return true;
+            }
+            current = current.getCause();
+        }
+        return false;
     }
 }

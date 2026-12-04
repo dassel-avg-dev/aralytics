@@ -4,7 +4,7 @@ import Avatar from '../ui/Avatar'
 import { getStoredClasses, getStoredUser } from '../../api/client'
 
 export default function TopBar({ onMenu, role }) {
-  const isAdmin = role === 'ADMIN'
+  const isAdmin = import.meta.env.DEV && role === 'ADMIN'
   const user = getStoredUser()
   const classes = getStoredClasses()
   const className = classes[0]?.name || (isAdmin ? 'St. Jude Academy Manila' : 'Your class')

@@ -27,6 +27,7 @@ import ph.aralytics.backend.exception.ForbiddenOperationException;
 import ph.aralytics.backend.exception.ResourceNotFoundException;
 import ph.aralytics.backend.repository.ClassRepository;
 import ph.aralytics.backend.repository.EnrollmentRepository;
+import ph.aralytics.backend.repository.FeedbackConceptRepository;
 import ph.aralytics.backend.repository.FeedbackRepository;
 import ph.aralytics.backend.repository.ProgressRecordRepository;
 import ph.aralytics.backend.repository.QuizRepository;
@@ -45,6 +46,7 @@ public class RosterService {
     private final SubmissionRepository submissionRepository;
     private final ProgressRecordRepository progressRecordRepository;
     private final FeedbackRepository feedbackRepository;
+    private final FeedbackConceptRepository feedbackConceptRepository;
     private final UserRepository userRepository;
     private final FeedbackService feedbackService;
     private final DtoMapper dtoMapper;
@@ -54,6 +56,7 @@ public class RosterService {
     public RosterService(ClassRepository classRepository, EnrollmentRepository enrollmentRepository,
             QuizRepository quizRepository, SubmissionRepository submissionRepository,
             ProgressRecordRepository progressRecordRepository, FeedbackRepository feedbackRepository,
+            FeedbackConceptRepository feedbackConceptRepository,
             UserRepository userRepository, FeedbackService feedbackService, DtoMapper dtoMapper,
             TeacherSettingsService teacherSettingsService, NotificationService notificationService) {
         this.classRepository = classRepository;
@@ -62,6 +65,7 @@ public class RosterService {
         this.submissionRepository = submissionRepository;
         this.progressRecordRepository = progressRecordRepository;
         this.feedbackRepository = feedbackRepository;
+        this.feedbackConceptRepository = feedbackConceptRepository;
         this.userRepository = userRepository;
         this.feedbackService = feedbackService;
         this.dtoMapper = dtoMapper;
@@ -136,16 +140,16 @@ public class RosterService {
                 needsNudgeCount,
                 activeStudentCount,
                 belowThreshold,
-                classMastery(students.keySet(), concept));
+                classMastery(progressByStudent, concept));
     }
 
     @Transactional(readOnly = true)
-    public CommonDtos.PageResponse<TeacherDtos.RosterItem> roster(Long teacherId, String search, String topic,
-            String status, int page, int size) {
+    public CommonDtos.PageResponse<TeacherDtos.RosterItem> roster(Long teacherId, String section, String search,
+            String topic, String status, int page, int size) {
         int safePage = Math.max(1, page);
         int safeSize = Math.max(1, size);
 
-        List<ClassEntity> classes = teacherClasses(teacherId, null);
+        List<ClassEntity> classes = teacherClasses(teacherId, section);
         List<Long> classIds = classes.stream().map(ClassEntity::getId).toList();
         Map<Long, User> students = enrolledStudents(classIds);
         List<Quiz> quizzes = publishedQuizzes(classIds, null);
@@ -220,17 +224,26 @@ public class RosterService {
                         .filter(submission -> submission.getStudent().getId().equals(studentId))
                         .toList();
 
-        List<StudentDtos.FeedbackView> feedback = feedbackRepository
+        List<Feedback> feedbackItems = feedbackRepository
                 .findAllByStudentIdOrderByGeneratedAtDesc(studentId).stream()
                 .filter(item -> quizIds.contains(item.getSubmission().getQuiz().getId()))
-                .map(item -> feedbackService.map(item.getSubmission(), item))
+                .toList();
+        List<Long> feedbackIds = feedbackItems.stream().map(Feedback::getId).toList();
+        Map<Long, List<ph.aralytics.backend.domain.FeedbackConcept>> conceptsByFeedback = feedbackIds.isEmpty()
+                ? Map.of()
+                : feedbackConceptRepository.findAllByFeedback_IdIn(feedbackIds).stream()
+                        .collect(Collectors.groupingBy(link -> link.getFeedback().getId()));
+        List<ProgressRecord> progress = progressRecordRepository.findAllByStudentIdOrderByConceptNameAsc(studentId);
+        List<StudentDtos.FeedbackView> feedback = feedbackItems.stream()
+                .map(item -> dtoMapper.toFeedbackView(item,
+                        conceptsByFeedback.getOrDefault(item.getId(), List.of()), progress))
                 .toList();
 
         return new TeacherDtos.StudentDiagnosticResponse(
                 student.getId(),
                 student.getFullName(),
                 averageScore(submissions),
-                masteryList(progressRecordRepository.findAllByStudentIdOrderByConceptNameAsc(studentId), null),
+                masteryList(progress, null),
                 feedback);
     }
 
@@ -353,11 +366,11 @@ public class RosterService {
                 .toList();
     }
 
-    private List<CommonDtos.ConceptMastery> classMastery(Set<Long> studentIds, String concept) {
-        if (studentIds.isEmpty()) {
+    private List<CommonDtos.ConceptMastery> classMastery(Map<Long, List<ProgressRecord>> progressByStudent, String concept) {
+        List<ProgressRecord> records = progressByStudent.values().stream().flatMap(List::stream).toList();
+        if (records.isEmpty()) {
             return List.of();
         }
-        List<ProgressRecord> records = progressRecordRepository.findAllByStudentIdIn(studentIds);
         Map<Long, List<ProgressRecord>> byConcept = records.stream()
                 .collect(Collectors.groupingBy(record -> record.getConcept().getId(),
                         LinkedHashMap::new, Collectors.toList()));

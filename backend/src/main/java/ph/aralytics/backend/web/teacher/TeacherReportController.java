@@ -30,11 +30,12 @@ public class TeacherReportController {
     @PreAuthorize("hasRole('TEACHER')")
     @Operation(summary = "Download the class roster and scores as CSV")
     public ResponseEntity<byte[]> exportCsv(@AuthenticationPrincipal AuthenticatedPrincipal principal,
+            @RequestParam(required = false) String section,
             @RequestParam(required = false) String topic) {
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"aralytics-roster.csv\"")
                 .contentType(MediaType.parseMediaType("text/csv;charset=utf-8"))
-                .body(reportService.exportCsv(principal.userId(), topic));
+                .body(reportService.exportCsv(principal.userId(), section, topic));
     }
 
     @GetMapping("/export-pdf")

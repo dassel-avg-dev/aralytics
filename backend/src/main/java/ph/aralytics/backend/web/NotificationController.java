@@ -2,9 +2,12 @@ package ph.aralytics.backend.web;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -31,11 +34,27 @@ public class NotificationController {
         return notificationService.listFor(principal.userId());
     }
 
+    @PatchMapping("/api/student/notifications/read")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasRole('STUDENT')")
+    @Operation(summary = "Mark all notifications as read for the authenticated student")
+    public void markStudentNotificationsRead(@AuthenticationPrincipal AuthenticatedPrincipal principal) {
+        notificationService.markAllRead(principal.userId());
+    }
+
     @GetMapping("/api/teacher/notifications")
     @PreAuthorize("hasRole('TEACHER')")
     @Operation(summary = "Notifications for the authenticated teacher, newest first")
     public List<CommonDtos.NotificationView> teacherNotifications(
             @AuthenticationPrincipal AuthenticatedPrincipal principal) {
         return notificationService.listFor(principal.userId());
+    }
+
+    @PatchMapping("/api/teacher/notifications/read")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasRole('TEACHER')")
+    @Operation(summary = "Mark all notifications as read for the authenticated teacher")
+    public void markTeacherNotificationsRead(@AuthenticationPrincipal AuthenticatedPrincipal principal) {
+        notificationService.markAllRead(principal.userId());
     }
 }

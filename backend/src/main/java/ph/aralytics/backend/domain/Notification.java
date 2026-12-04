@@ -13,8 +13,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 /**
- * Table exists per the ERD. Notification delivery is out of scope for the 40% milestone
- * (PRD FR-NOT-01/02); nothing writes or sends notifications yet.
+ * In-app notification persisted for a user (e.g. new quiz, nudge, feedback).
  */
 @Entity
 @Table(name = "NOTIFICATION")

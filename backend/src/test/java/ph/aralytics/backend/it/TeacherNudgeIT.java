@@ -50,7 +50,7 @@ class TeacherNudgeIT extends AbstractApiIT {
                 .content(json(Map.of("message", message, "studentIds", List.of(studentId)))))
                 .andExpect(status().isOk());
 
-        List<Notification> created = notificationRepository.findAllByUserIdOrderByScheduledAtDesc(studentId)
+        List<Notification> created = notificationRepository.findAllByUserIdOrderByScheduledAtDesc(studentId, org.springframework.data.domain.PageRequest.of(0, 50))
                 .stream()
                 .filter(item -> message.equals(item.getMessage()))
                 .toList();
@@ -89,7 +89,7 @@ class TeacherNudgeIT extends AbstractApiIT {
                         "studentIds", List.of(foreignId)))))
                 .andExpect(status().isForbidden());
 
-        assertThat(notificationRepository.findAllByUserIdOrderByScheduledAtDesc(foreignId)).isEmpty();
+        assertThat(notificationRepository.findAllByUserIdOrderByScheduledAtDesc(foreignId, org.springframework.data.domain.PageRequest.of(0, 50))).isEmpty();
     }
 
     @Test
@@ -125,7 +125,7 @@ class TeacherNudgeIT extends AbstractApiIT {
         foreign.setTokenVersion(0);
         long foreignId = userRepository.saveAndFlush(foreign).getId();
         String message = "Mixed rollback " + suffix;
-        long before = notificationRepository.findAllByUserIdOrderByScheduledAtDesc(ownedId).stream()
+        long before = notificationRepository.findAllByUserIdOrderByScheduledAtDesc(ownedId, org.springframework.data.domain.PageRequest.of(0, 50)).stream()
                 .filter(item -> message.equals(item.getMessage()))
                 .count();
 
@@ -137,10 +137,10 @@ class TeacherNudgeIT extends AbstractApiIT {
                         "studentIds", List.of(ownedId, foreignId)))))
                 .andExpect(status().isForbidden());
 
-        long after = notificationRepository.findAllByUserIdOrderByScheduledAtDesc(ownedId).stream()
+        long after = notificationRepository.findAllByUserIdOrderByScheduledAtDesc(ownedId, org.springframework.data.domain.PageRequest.of(0, 50)).stream()
                 .filter(item -> message.equals(item.getMessage()))
                 .count();
         assertThat(after).isEqualTo(before);
-        assertThat(notificationRepository.findAllByUserIdOrderByScheduledAtDesc(foreignId)).isEmpty();
+        assertThat(notificationRepository.findAllByUserIdOrderByScheduledAtDesc(foreignId, org.springframework.data.domain.PageRequest.of(0, 50))).isEmpty();
     }
 }

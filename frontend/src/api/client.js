@@ -374,6 +374,9 @@ export const api = {
     notifications() {
       return apiRequest('/api/teacher/notifications')
     },
+    markNotificationsRead() {
+      return apiRequest('/api/teacher/notifications/read', { method: 'PATCH' })
+    },
   },
   student: {
     dashboard() {
@@ -417,6 +420,9 @@ export const api = {
     },
     notifications() {
       return apiRequest('/api/student/notifications')
+    },
+    markNotificationsRead() {
+      return apiRequest('/api/student/notifications/read', { method: 'PATCH' })
     },
   },
 }

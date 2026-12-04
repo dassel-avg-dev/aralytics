@@ -26,14 +26,17 @@ export default function NotificationBell({
   const [state, setState] = useState({ loading: true, error: null, items: [] })
   const requestRef = useRef(0)
 
-  const load = () => {
+  const load = ({ mark = false } = {}) => {
     const request = ++requestRef.current
     setState((previous) => ({ ...previous, loading: true, error: null }))
     api[role]
       .notifications()
       .then((items) => {
-        if (request === requestRef.current) {
-          setState({ loading: false, error: null, items: Array.isArray(items) ? items : [] })
+        if (request !== requestRef.current) return
+        const list = Array.isArray(items) ? items : []
+        setState({ loading: false, error: null, items: mark ? list.map((item) => ({ ...item, isRead: true })) : list })
+        if (mark && list.some((item) => !item.isRead)) {
+          api[role].markNotificationsRead().catch(() => {})
         }
       })
       .catch((error) => {
@@ -69,7 +72,7 @@ export default function NotificationBell({
         onClick={() => {
           const next = !open
           setOpen(next)
-          if (next) load()
+          if (next) load({ mark: true })
         }}
         title="Notifications"
         type="button"

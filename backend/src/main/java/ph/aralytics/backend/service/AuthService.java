@@ -84,24 +84,23 @@ public class AuthService {
      * Errors stay deliberately generic so callers cannot enumerate schools or keys.
      */
     public AuthDtos.VerifyKeyResponse verifyKey(AuthDtos.VerifyKeyRequest request) {
-        authRateLimiter.check(request.institutionCode());
+        String accessKey = request.accessKey() == null ? "" : request.accessKey().trim().toUpperCase(Locale.ROOT);
+        String limiterKey = request.institutionCode() == null ? "" : request.institutionCode().trim().toLowerCase(Locale.ROOT);
+        authRateLimiter.check(limiterKey);
         Role role = parseRole(request.role());
         School school = schoolRepository.findByInstitutionCodeIgnoreCase(request.institutionCode().trim())
                 .orElseThrow(() -> {
-                    authRateLimiter.recordFailure(request.institutionCode());
+                    authRateLimiter.recordFailure(limiterKey);
                     return new InvalidCredentialsException("Invalid institution code or access key.");
                 });
 
-        String accessKey = request.accessKey() == null
-                ? ""
-                : request.accessKey().trim().toUpperCase(Locale.ROOT);
         String expectedHash = role == Role.STUDENT
                 ? school.getStudentActivationKeyHash()
                 : school.getTeacherActivationKeyHash();
         boolean issuedKey = activationKeyRepository.existsByAccessKeyAndSchoolIdAndRoleAndExpiresAtAfter(
                 accessKey, school.getId(), role, OffsetDateTime.now(ZoneOffset.UTC));
         if (!issuedKey && !keyMatches(accessKey, expectedHash)) {
-            authRateLimiter.recordFailure(request.institutionCode());
+            authRateLimiter.recordFailure(limiterKey);
             throw new InvalidCredentialsException("Invalid institution code or access key.");
         }
 

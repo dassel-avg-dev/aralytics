@@ -43,12 +43,13 @@ public class TeacherStudentController {
             description = "search matches name/email/username; topic filters by concept; status=needs-help|needs-nudge|on-track|high|practice|struggling.")
     public CommonDtos.PageResponse<TeacherDtos.RosterItem> roster(
             @AuthenticationPrincipal AuthenticatedPrincipal principal,
+            @RequestParam(required = false) String section,
             @RequestParam(required = false) String search,
             @RequestParam(required = false) String topic,
             @RequestParam(required = false) String status,
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return rosterService.roster(principal.userId(), search, topic, status, page, size);
+        return rosterService.roster(principal.userId(), section, search, topic, status, page, size);
     }
 
     @PostMapping("/invite")

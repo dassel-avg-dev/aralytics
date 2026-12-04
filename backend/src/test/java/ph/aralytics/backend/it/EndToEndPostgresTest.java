@@ -4,6 +4,11 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
@@ -182,6 +187,52 @@ class EndToEndPostgresTest {
         JsonNode body = objectMapper.readTree(
                 submit.getResponse().getContentAsString(StandardCharsets.UTF_8));
         assertThat(body.path("score").asText()).isEqualTo("100.00");
+    }
+
+    @Test
+    void concurrentDuplicateSubmitReturnsOneSuccessAndOneConflict() throws Exception {
+        String token = login("miguel@school.edu.ph", "student123");
+        long quizId = 2L;
+        List<Long> questionIds = jdbcTemplate.queryForList(
+                "SELECT id FROM question WHERE quizId = ? ORDER BY id", Long.class, quizId);
+        assertThat(questionIds).isNotEmpty();
+
+        List<Map<String, Object>> answers = questionIds.stream()
+                .map(id -> Map.<String, Object>of("questionId", id, "selectedOption", "A"))
+                .toList();
+        String payload = objectMapper.writeValueAsString(Map.of("answers", answers));
+
+        CountDownLatch ready = new CountDownLatch(2);
+        CountDownLatch start = new CountDownLatch(1);
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try {
+            Future<Integer> first = pool.submit(() -> {
+                ready.countDown();
+                start.await(5, TimeUnit.SECONDS);
+                return mockMvc.perform(post("/api/student/quiz/" + quizId + "/submit")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                        .andReturn().getResponse().getStatus();
+            });
+            Future<Integer> second = pool.submit(() -> {
+                ready.countDown();
+                start.await(5, TimeUnit.SECONDS);
+                return mockMvc.perform(post("/api/student/quiz/" + quizId + "/submit")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                        .andReturn().getResponse().getStatus();
+            });
+
+            assertThat(ready.await(5, TimeUnit.SECONDS)).isTrue();
+            start.countDown();
+
+            List<Integer> statuses = List.of(first.get(15, TimeUnit.SECONDS), second.get(15, TimeUnit.SECONDS));
+            assertThat(statuses).containsExactlyInAnyOrder(200, 409);
+        } finally {
+            pool.shutdownNow();
+        }
     }
 
     @Test

@@ -1,6 +1,5 @@
 package ph.aralytics.backend.repository;
 
-import java.time.OffsetDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -25,15 +24,5 @@ public interface SubmissionRepository extends JpaRepository<Submission, Long> {
 
     List<Submission> findByStudentIdOrderBySubmittedAtDesc(Long studentId);
 
-    List<Submission> findTop5ByStudentIdOrderBySubmittedAtDesc(Long studentId);
-
-    List<Submission> findByStudentIdAndSubmittedAtAfter(Long studentId, OffsetDateTime after);
-
-    List<Submission> findByStudentIdIn(Collection<Long> studentIds);
-
     List<Submission> findByQuizIdIn(Collection<Long> quizIds);
-
-    long countByStudentId(Long studentId);
-
-    long countByQuizId(Long quizId);
 }

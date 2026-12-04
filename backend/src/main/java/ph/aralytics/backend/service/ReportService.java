@@ -26,15 +26,15 @@ public class ReportService {
         this.rosterService = rosterService;
     }
 
-    public byte[] exportCsv(Long teacherId, String topic) {
+    public byte[] exportCsv(Long teacherId, String section, String topic) {
         List<TeacherDtos.RosterItem> items = rosterService
-                .roster(teacherId, null, topic, null, 1, Integer.MAX_VALUE).items();
+                .roster(teacherId, section, null, topic, null, 1, Integer.MAX_VALUE).items();
         return csv(items).getBytes(StandardCharsets.UTF_8);
     }
 
     public byte[] exportPdf(Long teacherId, String section, String topic) {
         List<TeacherDtos.RosterItem> items = rosterService
-                .roster(teacherId, null, topic, null, 1, Integer.MAX_VALUE).items();
+                .roster(teacherId, section, null, topic, null, 1, Integer.MAX_VALUE).items();
         List<String> lines = new ArrayList<>();
         lines.add("Section: " + (section == null || section.isBlank() ? "All sections" : section)
                 + "   Concept: " + (topic == null || topic.isBlank() ? "All concepts" : topic)

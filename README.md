@@ -55,12 +55,14 @@ Students learning to code often receive feedback that is generic or arrives too 
 | `/teacher/reports` | Cohort reports and learning analytics |
 | `/teacher/settings` | Classroom, grading, and diagnostic tone settings |
 
-### Admin Portal (client-side mockup, `frontend/src/screens/admin/`, shared `AppShell` layout)
+### Admin Portal (dev-only client-side mockup, `frontend/src/screens/admin/`)
+
+Available only in `import.meta.env.DEV` builds (routes are not registered in production).
 
 | Route | Purpose |
 |---|---|
-| `/admin/login` | School Administrator portal login (`admin@school.edu.ph` / `admin123` dev demo credentials) |
-| `/admin/dashboard` | School Provisioning & Access Management (KPI summary, institution code copy, Faculty PIN management, departments table; client-side demo data) |
+| `/admin/login` | School Administrator portal login (local mockup only) |
+| `/admin/dashboard` | School Provisioning & Access Management (client-side demo data) |
 
 ## Tech Stack
 

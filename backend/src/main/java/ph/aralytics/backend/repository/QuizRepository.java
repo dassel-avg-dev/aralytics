@@ -21,10 +21,6 @@ public interface QuizRepository extends JpaRepository<Quiz, Long> {
 
     List<Quiz> findByClazzIdInAndStatusOrderByIdDesc(Collection<Long> classIds, QuizStatus status);
 
-    List<Quiz> findByClazzIdAndStatusOrderByIdDesc(Long classId, QuizStatus status);
-
-    long countByClazzIdInAndStatus(Collection<Long> classIds, QuizStatus status);
-
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select q from Quiz q where q.id = :id")
     Optional<Quiz> findByIdForUpdate(@Param("id") Long id);

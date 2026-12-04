@@ -423,14 +423,6 @@ public class QuizService {
         }
     }
 
-    @SuppressWarnings("unused")
-    private BigDecimal asPercentage(int earned, int total) {
-        if (total <= 0) {
-            return BigDecimal.ZERO.setScale(2);
-        }
-        return BigDecimal.valueOf(earned * 100.0 / total)
-                .setScale(2, java.math.RoundingMode.HALF_UP);
-    }
 
     @SuppressWarnings("unused")
     private Enrollment firstEnrollment(Long studentId) {

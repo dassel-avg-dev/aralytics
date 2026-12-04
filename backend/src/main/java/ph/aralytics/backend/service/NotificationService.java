@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -89,7 +90,7 @@ public class NotificationService {
 
     @Transactional(readOnly = true)
     public List<CommonDtos.NotificationView> listFor(Long userId) {
-        return notificationRepository.findAllByUserIdOrderByScheduledAtDesc(userId).stream()
+        return notificationRepository.findAllByUserIdOrderByScheduledAtDesc(userId, PageRequest.of(0, 50)).stream()
                 .map(item -> new CommonDtos.NotificationView(
                         item.getId(),
                         item.getMessage(),
@@ -97,6 +98,11 @@ public class NotificationService {
                         item.getScheduledAt(),
                         item.getSentAt()))
                 .toList();
+    }
+
+    @Transactional
+    public void markAllRead(Long userId) {
+        notificationRepository.markAllReadByUserId(userId);
     }
 
     private Notification notification(User user, Long quizId, String message, OffsetDateTime now) {

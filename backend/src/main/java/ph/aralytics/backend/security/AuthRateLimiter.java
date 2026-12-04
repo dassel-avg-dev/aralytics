@@ -13,8 +13,8 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 import ph.aralytics.backend.exception.TooManyRequestsException;
 
 /**
- * Failed-attempt limiter for the public auth endpoints: 5 failures per IP + identifier
- * per minute. Successful attempts do not count.
+ * Attempt limiter for public auth endpoints: 5 counted attempts per IP + identifier
+ * per minute. Callers decide which attempts count (failures only, or every request).
  *
  * shortcut: per-instance memory, so limits reset on restart and are not shared across
  * instances; move to Redis if the backend ever runs more than one instance.
@@ -47,7 +47,8 @@ public class AuthRateLimiter {
         }
     }
 
-    public void recordFailure(String identifier) {
+    /** Records a counted attempt (use for failures, or for every request on enumeration-safe endpoints). */
+    public void recordAttempt(String identifier) {
         Instant now = Instant.now();
         if (failures.size() >= MAX_TRACKED_KEYS) {
             failures.entrySet().removeIf(entry -> entry.getValue().startedAt().plus(WINDOW).isBefore(now));
@@ -56,6 +57,10 @@ public class AuthRateLimiter {
                 previous == null || previous.startedAt().plus(WINDOW).isBefore(now)
                         ? new Attempts(now, 1)
                         : new Attempts(previous.startedAt(), previous.count() + 1));
+    }
+
+    public void recordFailure(String identifier) {
+        recordAttempt(identifier);
     }
 
     private String key(String identifier) {

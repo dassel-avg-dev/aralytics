@@ -14,6 +14,8 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import ph.aralytics.backend.domain.PasswordResetToken;
 import ph.aralytics.backend.domain.User;
@@ -64,7 +66,15 @@ public class PasswordResetService {
             reset.setToken(randomToken());
             reset.setExpiryDate(OffsetDateTime.now(ZoneOffset.UTC).plusMinutes(ttlMinutes));
             tokenRepository.save(reset);
-            sendEmail(user, reset.getToken());
+            String token = reset.getToken();
+            String recipient = user.getEmail();
+            String name = user.getFullName();
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    sendEmail(recipient, name, token);
+                }
+            });
         });
     }
 
@@ -84,7 +94,7 @@ public class PasswordResetService {
         tokenRepository.delete(reset);
     }
 
-    private void sendEmail(User user, String token) {
+    private void sendEmail(String recipient, String name, String token) {
         JavaMailSender sender = mailSender.getIfAvailable();
         if (sender == null || fromAddress.isBlank()) {
             log.warn("Password reset email not sent: spring.mail is not configured.");
@@ -92,9 +102,9 @@ public class PasswordResetService {
         }
         SimpleMailMessage message = new SimpleMailMessage();
         message.setFrom(fromAddress);
-        message.setTo(user.getEmail());
+        message.setTo(recipient);
         message.setSubject("Reset your Aralytics password");
-        message.setText("Hi " + user.getFullName() + ",\n\n"
+        message.setText("Hi " + name + ",\n\n"
                 + "Use this link to set a new password. It expires in " + ttlMinutes + " minutes:\n"
                 + frontendBaseUrl + "/reset-password?token=" + token + "\n\n"
                 + "If you did not request this, you can ignore this email.");
