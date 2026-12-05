@@ -167,10 +167,14 @@ public class QuizService {
         }
 
         List<Quiz> quizzes = quizRepository.findByClazzIdInAndStatusOrderByIdDesc(classIds, QuizStatus.PUBLISHED);
-        Map<Long, Submission> submissions = submissionRepository.findByStudentIdOrderBySubmittedAtDesc(studentId)
+        if (quizzes.isEmpty()) {
+            return List.of();
+        }
+        List<Long> quizIds = quizzes.stream().map(Quiz::getId).toList();
+        Map<Long, Submission> submissions = submissionRepository.findByStudentIdAndQuizIdIn(studentId, quizIds)
                 .stream()
-                .filter(submission -> quizzes.stream()
-                        .anyMatch(quiz -> quiz.getId().equals(submission.getQuiz().getId())))
+                .sorted(java.util.Comparator.comparing(Submission::getSubmittedAt,
+                        java.util.Comparator.nullsLast(java.util.Comparator.reverseOrder())))
                 .collect(java.util.stream.Collectors.toMap(
                         submission -> submission.getQuiz().getId(), submission -> submission, (a, b) -> a));
         Map<String, Integer> masteryByName = progressRecordRepository
@@ -423,9 +427,4 @@ public class QuizService {
         }
     }
 
-
-    @SuppressWarnings("unused")
-    private Enrollment firstEnrollment(Long studentId) {
-        return enrollmentRepository.findAllByStudentId(studentId).stream().findFirst().orElse(null);
-    }
 }

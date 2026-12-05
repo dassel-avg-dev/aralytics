@@ -113,7 +113,7 @@ The PostgreSQL schema in `V1__init_postgres.sql` covers the 15-table ERD (`SCHOO
 #### 6.2.2. Persistent Settings (FR-SET) - **✅ DONE**
 - Teachers must be able to adjust the intervention threshold (e.g., from 70% to 75%).
 - Teachers must be able to set their preferred feedback tone (e.g., Formal English vs. Conversational).
-- **Implementation:** `TEACHER_SETTINGS` table (Flyway `V1__init_postgres.sql`; legacy MySQL `V4__teacher_settings.sql` archived under `db/migration_mysql_legacy/`) behind `GET`/`PUT /api/teacher/settings`.
+- **Implementation:** `TEACHER_SETTINGS` table (Flyway `V1__init_postgres.sql`; legacy `V4__teacher_settings.sql` archived under `db/migration_mysql_legacy/`) behind `GET`/`PUT /api/teacher/settings`.
 
 #### 6.2.3. Notifications & Reminders (FR-NOT) - **✅ DONE**
 - The system must send in-app notifications for upcoming due dates and completion milestones.

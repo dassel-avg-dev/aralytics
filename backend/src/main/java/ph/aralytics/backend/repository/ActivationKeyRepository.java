@@ -1,6 +1,7 @@
 package ph.aralytics.backend.repository;
 
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -24,6 +25,6 @@ public interface ActivationKeyRepository extends JpaRepository<ActivationKey, Lo
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select k from ActivationKey k where k.accessKey = :accessKey "
             + "and k.schoolId = :schoolId and k.role = :role and k.expiresAt > :now")
-    Optional<ActivationKey> findAvailableForUpdate(@Param("accessKey") String accessKey,
+    List<ActivationKey> findAvailableForUpdate(@Param("accessKey") String accessKey,
             @Param("schoolId") Long schoolId, @Param("role") Role role, @Param("now") OffsetDateTime now);
 }

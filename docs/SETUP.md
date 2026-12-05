@@ -32,7 +32,7 @@ npm --prefix frontend install
 npm --prefix frontend run dev
 ```
 
-*(On Windows with local PostgreSQL 16, you can also run `.\run-app.bat` from the repository root.)*
+*(On Windows with local PostgreSQL 16, you can also run `.\run-app.bat` from the repository root. It defaults to the `dev,seed` profile; to run production mode set `ENV=production` and `JWT_SECRET` in `.env` before running it, or set an explicit `SPRING_PROFILES_ACTIVE`.)*
 
 ---
 
@@ -48,6 +48,9 @@ When `ENV=development` (and not a production `vite build`), `/login` pre-fills d
 | **Teacher / Educator** | `maria.santos@university.edu.ph` | `t2024-0104` | `teacher123` | `/teacher/dashboard` |
 | **Admin (mockup)** | `admin@school.edu.ph` | — | `admin123` | `/admin/dashboard` |
 
+
+- Student demo: `miguel@school.edu.ph` / `student123` (or demo activation key `STJUDE-MNL-2025` / `KEY-8821-PY`).
+- Teacher demo: `maria.santos@university.edu.ph` / `teacher123` (or demo activation PIN `STJUDE-MNL-2025` / `FAC-2025-DEPED`).
 > The Admin screen is a client-side mockup: `/admin/login` checks the credentials above locally and stores a fake `ADMIN` session; there is no admin API or backend role.
 
 > **Backend Required**: Sign In calls `POST /api/auth/login`; the app only navigates on a successful response and shows the API error otherwise.

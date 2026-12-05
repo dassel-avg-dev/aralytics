@@ -16,6 +16,8 @@ public interface SubmissionRepository extends JpaRepository<Submission, Long> {
 
     Optional<Submission> findByStudentIdAndQuizId(Long studentId, Long quizId);
 
+    List<Submission> findByStudentIdAndQuizIdIn(Long studentId, Collection<Long> quizIds);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select s from Submission s where s.id = :id")
     Optional<Submission> findByIdForUpdate(@Param("id") Long id);

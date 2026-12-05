@@ -155,3 +155,11 @@ All Stitch exports share the "Warm Editorial EdTech v2" Material-3-inspired pale
    - Always clean up `setTimeout` / `setInterval` timers on unmount via `useEffect` + `useRef`.
 3. **Initials Avatars**: Use `<Avatar name={...} />` (`frontend/src/components/ui/Avatar.jsx`) instead of external `lh3.googleusercontent.com` image URLs so offline/blocked environments render cleanly.
 4. **Update Documentation**: Every time you complete a change, append an entry to [`LOG.md`](./LOG.md) and update [`FILETREE.md`](./FILETREE.md) + [`HANDOFF.md`](./HANDOFF.md) if routes, files, or architecture changed.
+
+---
+
+## 7. Current Limitations
+
+- The Admin Portal (/admin) is a frontend-only mockup gated behind import.meta.env.DEV. It does not interact with the backend.
+- JWT denylists and Activation Tokens are currently in-memory and will reset on backend restart.
+- Duplicate unused activation-key rows may remain after activation (shortcut: in AuthService.activate); the activation 500 is fixed, but extra duplicate rows are not cleaned up automatically.

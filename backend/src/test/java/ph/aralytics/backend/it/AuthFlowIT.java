@@ -1,8 +1,11 @@
 package ph.aralytics.backend.it;
 
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.HexFormat;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
@@ -14,6 +17,7 @@ import org.springframework.test.web.servlet.MvcResult;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
+import ph.aralytics.backend.domain.ActivationKey;
 import ph.aralytics.backend.domain.PasswordResetToken;
 import ph.aralytics.backend.domain.Role;
 import ph.aralytics.backend.domain.User;
@@ -56,13 +60,16 @@ class AuthFlowIT extends AbstractApiIT {
 
         PasswordResetToken reset = passwordResetTokenRepository.findByUserId(userId).orElseThrow();
         assertThat(reset.getExpiryDate()).isAfter(OffsetDateTime.now(ZoneOffset.UTC));
+        String rawToken = "test-reset-token-raw";
+        reset.setToken(sha256(rawToken));
+        passwordResetTokenRepository.save(reset);
 
         mockMvc.perform(post("/api/auth/reset-password")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(json(Map.of("token", reset.getToken(), "newPassword", "Newpass123"))))
+                .content(json(Map.of("token", rawToken, "newPassword", "Newpass123"))))
                 .andExpect(status().isNoContent());
 
-        assertThat(passwordResetTokenRepository.findByToken(reset.getToken())).isEmpty();
+        assertThat(passwordResetTokenRepository.findByUserId(userId)).isEmpty();
         assertThat(login(email, "Newpass123")).isNotBlank();
     }
 
@@ -359,5 +366,53 @@ class AuthFlowIT extends AbstractApiIT {
                 .contains(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
         assertThat(result.getResponse().getContentAsString(StandardCharsets.UTF_8))
                 .contains("Invalid email/username or password");
+    }
+
+    @Test
+    void activateSucceedsWhenDuplicateUnusedActivationKeysExist() throws Exception {
+        Long schoolId = userRepository.findByEmailIgnoreCase("maria.santos@university.edu.ph")
+                .orElseThrow().getSchool().getId();
+        String duplicateKey = "DUPE-KEY-TEST";
+        OffsetDateTime expiresAt = OffsetDateTime.now(ZoneOffset.UTC).plusDays(1);
+
+        for (int i = 0; i < 2; i++) {
+            ActivationKey key = new ActivationKey();
+            key.setAccessKey(duplicateKey);
+            key.setSchoolId(schoolId);
+            key.setRole(Role.STUDENT);
+            key.setExpiresAt(expiresAt);
+            activationKeyRepository.save(key);
+        }
+
+        MvcResult verify = mockMvc.perform(post("/api/auth/verify-key")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json(Map.of(
+                        "institutionCode", SCHOOL_CODE,
+                        "accessKey", duplicateKey,
+                        "role", "STUDENT"))))
+                .andExpect(status().isOk())
+                .andReturn();
+        String activationToken = body(verify).path("activationToken").asText();
+
+        String email = uniqueEmail("dupe-key");
+        mockMvc.perform(post("/api/auth/activate")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json(Map.of(
+                        "activationToken", activationToken,
+                        "fullName", "Duplicate Key Student",
+                        "email", email,
+                        "password", "Student123"))))
+                .andExpect(status().isCreated());
+
+        assertThat(userRepository.findByEmailIgnoreCase(email)).isPresent();
+    }
+
+    private String sha256(String value) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            return HexFormat.of().formatHex(digest.digest(value.getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException exception) {
+            throw new IllegalStateException(exception);
+        }
     }
 }

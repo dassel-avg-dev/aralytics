@@ -74,7 +74,7 @@ Available only in `import.meta.env.DEV` builds (routes are not registered in pro
 | Styling | `tailwindcss@^4` + `@tailwindcss/vite` | Tokens configured via `@theme` in `frontend/src/index.css` |
 | Linter | `oxlint` | `npm run lint` inside `frontend/` |
 | Backend | Spring Boot `3.4.13`, Java `21` | `backend/`; Maven wrapper, Spring Web/JPA/Security/Validation/Actuator |
-| Database | PostgreSQL `19` (16+), Flyway `10` | ERD schema in `backend/src/main/resources/db/migration`; dev-only seed; legacy MySQL SQL kept under `db/migration_mysql_legacy` |
+| Database | PostgreSQL `16+`, Flyway `10` | ERD schema in `backend/src/main/resources/db/migration`; dev-only seed (`dev,seed`); schema-only in `prod` |
 | Auth | Spring Security + JJWT `0.12.7` | Stateless HS256 JWT, BCrypt, fixed-key activation (no public signup) |
 | API docs | springdoc `2.8.17` | Swagger UI only under the `dev` profile |
 | Backend tests | JUnit 5, MockMvc, Testcontainers | `./mvnw verify` in `backend/`; PostgreSQL migration IT is Docker-gated |
@@ -109,7 +109,10 @@ with an adapter stub that falls back to it. See [backend/README.md](./backend/RE
 
 ### One-click launch (Windows)
 
-If `run-app.bat` exists in the repository root (it is a local-only helper and is not committed), double-click it. It loads variables from the root `.env` if present, checks Java 21+, Node.js, `frontend/node_modules` (installing if missing), and PostgreSQL on port 5432, optionally prompts for Gmail credentials in `development` mode if unset, then opens two windows: the Spring Boot API on `http://localhost:8080` (honoring `ENV`) and the Vite frontend on `http://localhost:3000`. Close those windows to stop the app.
+Run `run-app.bat` from the repository root. It loads the root `.env` (if present), checks Java 21+, Node.js, `frontend/node_modules` (installing if missing), and PostgreSQL on port 5432, then opens two windows: the Spring Boot API on `http://localhost:8080` and the Vite frontend on `http://localhost:3000`. Close those windows to stop the app.
+
+- Default profile: `dev,seed` (demo data) when `ENV` is not `production`/`prod` and `SPRING_PROFILES_ACTIVE` is not set.
+- Production mode: set `ENV=production` (or `prod`) and a real `JWT_SECRET` in `.env` before running. In production mode the script uses the `prod` profile (no seed, no dev fallbacks). You can also override with an explicit `SPRING_PROFILES_ACTIVE`.
 
 To run only the environment check:
 
@@ -132,14 +135,20 @@ npm run lint    # oxlint across frontend/src/
 npm run build   # production bundle into frontend/dist/
 ```
 
-When `ENV=development` during `npm run dev`, the login screen pre-fills the seeded demo credentials (student `miguel@school.edu.ph` / `student123`, teacher `maria.santos@university.edu.ph` / `teacher123`) and `/register` offers dev-only `"Fill Demo Key"` / `"Fill Demo Profile"` helpers, authenticating against the real API. They come from the local `seed` profile only — when `ENV=production` or building with `vite build`, demo credentials, autofill helpers, and seeded activation hints are omitted. See [docs/SETUP.md](./docs/SETUP.md).
+When `ENV=development` during `npm run dev`, the login screen pre-fills seeded demo credentials and `/register` offers dev-only `"Fill Demo Key"` / `"Fill Demo Profile"` helpers (real API, local `seed` profile only). When `ENV=production` or building with `vite build`, demo credentials/autofill helpers are omitted.
+
+**Test accounts / demo activation (dev,seed):**
+- Student: `miguel@school.edu.ph` / `student123` (or activate: `STJUDE-MNL-2025` / `KEY-8821-PY`)
+- Teacher: `maria.santos@university.edu.ph` / `teacher123` (or activate: `STJUDE-MNL-2025` / `FAC-2025-DEPED`)
+
+See [docs/SETUP.md](./docs/SETUP.md).
 
 ### Backend (`ENV=development` vs `ENV=production`)
 
-Requires JDK 21+ and PostgreSQL 16+ (19 in local dev, or Docker). The API runs at `http://localhost:8080`. One `ENV` variable in the root `.env` controls both backend and frontend and keeps `dev,seed` (`aralytics` DB, `V1`–`V8` + `V2` seed) isolated from `prod` (`aralytics_prod` DB, `V1`–`V8` schema only) so switching modes avoids Flyway validation conflicts:
+Requires JDK 21+ and PostgreSQL 16+ (or Docker). The API runs at `http://localhost:8080`. `run-app.bat` defaults to `dev,seed` unless `ENV=production`/`prod` is set or you set an explicit `SPRING_PROFILES_ACTIVE`.
 
-- `ENV=development` (explicit; `prod` is the default when `ENV` is unset): activates Spring profiles `dev,seed` on `aralytics` (Swagger UI + demo accounts).
-- `ENV=production`: activates Spring profile `prod` on `aralytics_prod` (schema-only, Swagger disabled, `ProductionConfigGuard` enforced — `JWT_SECRET` must be a unique secret of at least 32 bytes).
+- `dev,seed` (default local mode): uses `aralytics` DB (Flyway V1-V8 + V2 seed), Swagger UI on, demo accounts/keys available.
+- `prod` (`ENV=production` or `prod`): uses `aralytics_prod` DB (schema only, V1-V8), Swagger disabled, and `ProductionConfigGuard` requires a real `JWT_SECRET` (>= 32 bytes, not the dev default). Set both `ENV=production` and `JWT_SECRET` before running production mode.
 
 ```powershell
 # Option 1: Docker Compose (at repo root — reads root .env automatically)

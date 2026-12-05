@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { getSession } from './api/client'
 import Sidebar from './components/layout/Sidebar'
 import TopBar from './components/layout/TopBar'
@@ -23,8 +23,8 @@ import ActivitiesQuizManagement from './screens/teacher/ActivitiesQuizManagement
 import ClassReportsLearningAnalytics from './screens/teacher/ClassReportsLearningAnalytics'
 import TeacherClassroomSettings from './screens/teacher/TeacherClassroomSettings'
 // Admin demo (/admin/*, dev only)
-import AdminDashboard from './screens/admin/AdminDashboard'
-import AdminLoginScreen from './screens/admin/AdminLoginScreen'
+const AdminDashboard = lazy(() => import('./screens/admin/AdminDashboard'))
+const AdminLoginScreen = lazy(() => import('./screens/admin/AdminLoginScreen'))
 // Shared
 import ForbiddenScreen from './screens/shared/ForbiddenScreen'
 import ProfileScreen from './screens/shared/ProfileScreen'
@@ -120,8 +120,8 @@ export default function App() {
           <Route element={<Navigate replace to="/teacher/dashboard" />} path="/teacher" />
 
           {/* Admin demo (dev only) */}
-          {IS_DEV && <Route element={<AdminLoginScreen />} path="/admin/login" />}
-          {IS_DEV && <Route element={<RequireAuth role="ADMIN"><AdminDashboard /></RequireAuth>} path="/admin/dashboard" />}
+          {IS_DEV && <Route element={<Suspense fallback={null}><AdminLoginScreen /></Suspense>} path="/admin/login" />}
+          {IS_DEV && <Route element={<RequireAuth role="ADMIN"><Suspense fallback={null}><AdminDashboard /></Suspense></RequireAuth>} path="/admin/dashboard" />}
 
           {/* Shared pages */}
           <Route element={<ForbiddenScreen />} path="/forbidden" />

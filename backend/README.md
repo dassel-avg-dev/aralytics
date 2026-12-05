@@ -31,7 +31,7 @@ backend/
 │   ├── db/migration/V7__notification_quiz_reference.sql        # quizId + partial unique (quizId,userId) index
 │   ├── db/migration/V8__notification_type.sql      # notification type (SYSTEM/NUDGE)
 │   ├── db/seed/V2__seed_dev_postgres.sql           # demo data (`seed` profile only)
-│   └── db/migration_mysql_legacy/                  # preserved MySQL history, not on the Flyway classpath
+│   └── db/migration_mysql_legacy/                  # preserved legacy pre-PostgreSQL migration history, not on the Flyway classpath
 ├── src/test/          # H2-backed MockMvc ITs + Docker-gated PostgreSQL migration IT
 └── docker/            # postgres-init.sql (creates aralytics + aralytics_prod)
 ```
@@ -70,7 +70,7 @@ The API listens on `http://localhost:8080`; PostgreSQL 16 is exposed on `localho
    ```
 
    The default local credentials are `postgres` / `postgres`; override them with `DB_USERNAME` and
-   `DB_PASSWORD` if your installation uses different values. MySQL 5.5/8 is no longer the target.
+   `DB_PASSWORD` if your installation uses different values. PostgreSQL 16+ is the supported database.
 
 2. Load the root `.env` file and run Spring Boot (`ENV` in `.env` selects `dev,seed` vs `prod`):
 
@@ -226,7 +226,7 @@ Deferred teacher routes (return **501 Not Implemented**): `POST /api/teacher/act
   activation/settings/draft/inquiry tables); `V3`–`V7` add teacher invite keys and user status,
   drop the pre-registration user FK, add the JWT token version, canonicalize concept names, and
   dedupe assignment notifications. The physical user table is `app_user` because `USER` is reserved
-  in PostgreSQL; the former MySQL migrations are preserved under `db/migration_mysql_legacy` but are
+  in PostgreSQL; the former legacy migrations are preserved under `db/migration_mysql_legacy` but are
   not on the Flyway classpath.
 - Two additive pieces were needed beyond the base ERD and are called out in the migration:
   `SCHOOL.institutionCode` (unique; used by activation) and `QUESTION_CONCEPT` (per-question

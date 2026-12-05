@@ -34,6 +34,9 @@ public class ActivationTokenStore {
         PendingActivation pending =
                 new PendingActivation(UUID.randomUUID().toString(), schoolId, role, accessKey, expiresAt);
         tokens.put(pending.token(), pending);
+        if (tokens.size() % 100 == 0) {
+            sweep();
+        }
         return pending;
     }
 
@@ -58,5 +61,10 @@ public class ActivationTokenStore {
             return Optional.empty();
         }
         return Optional.of(pending);
+    }
+
+    private void sweep() {
+        Instant now = Instant.now();
+        tokens.entrySet().removeIf(entry -> entry.getValue().expiresAt().isBefore(now));
     }
 }
