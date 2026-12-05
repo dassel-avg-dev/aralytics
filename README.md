@@ -102,22 +102,26 @@ with an adapter stub that falls back to it. See [backend/README.md](./backend/RE
 
 ### Prerequisites
 
-- JDK 21+ and Node.js 20+ / npm 10+
-- PostgreSQL 19 (or 16+) reachable on port 5432, or Docker
-- Copy the root `.env.example` to `.env` (`Copy-Item .env.example .env`). Set `DB_PASSWORD` to your local PostgreSQL password (default `postgres`). Both `docker compose` (at repo root) and Vite (`frontend/`) read this single `.env` automatically.
-- `GMAIL_USERNAME` and `GMAIL_APP_PASSWORD` are optional in `ENV=development` (blank by default so the API starts without SMTP credentials; set a Gmail App Password, not your account password, to test password-reset email).
+- Node.js 20+ / npm 10+
+- Docker Desktop (recommended — runs `postgres:16` and the Spring Boot backend with no local JDK or PostgreSQL install required), **or** JDK 21+ and PostgreSQL 16+ (19 works) reachable on port 5432
+- `.env` at the repo root: `run-app.bat` auto-copies `.env.example` to `.env` if missing (defaults to `ENV=development`). For manual setup, run `Copy-Item .env.example .env` and set `DB_PASSWORD` if using a non-default local PostgreSQL password. Both `docker compose` (at repo root) and Vite (`frontend/`) read this single `.env` automatically.
+- `GMAIL_USERNAME` and `GMAIL_APP_PASSWORD` are optional in `ENV=development` (blank by default so the API starts without SMTP credentials; set a Gmail App Password in `.env` to test password-reset email).
 
 ### One-click launch (Windows)
 
-Run `run-app.bat` from the repository root. It loads the root `.env` (if present), checks Java 21+, Node.js, `frontend/node_modules` (installing if missing), and PostgreSQL on port 5432, then opens two windows: the Spring Boot API on `http://localhost:8080` and the Vite frontend on `http://localhost:3000`. Close those windows to stop the app.
+Run `run-app.bat` from the repository root (zero-setup):
 
-- Default profile: `dev,seed` (demo data) when `ENV` is not `production`/`prod` and `SPRING_PROFILES_ACTIVE` is not set.
+- Auto-copies `.env.example` -> `.env` if `.env` is missing (defaults to `ENV=development`) and loads non-empty values from `.env` (no interactive Gmail prompt; still honors `GMAIL_USERNAME` / `GMAIL_APP_PASSWORD` from `.env`).
+- Verifies Node.js 20+ and auto-installs `frontend/node_modules` if missing.
+- **Docker-first**: when Docker Desktop is running, automatically runs `docker compose up -d --build` (`postgres:16` + Spring Boot backend, no local JDK or PostgreSQL install required). When Docker is unavailable, falls back to local PostgreSQL on port 5432 + `.\mvnw.cmd spring-boot:run`.
+- Launches Vite on `http://localhost:3000` (skipping a duplicate window if `:3000` is already listening), waits for backend and frontend readiness, and opens `http://localhost:3000` in your browser.
+- Default profile (local mode): `dev,seed` (demo data) when `ENV` is not `production`/`prod` and `SPRING_PROFILES_ACTIVE` is not set.
 - Production mode: set `ENV=production` (or `prod`) and a real `JWT_SECRET` in `.env` before running. In production mode the script uses the `prod` profile (no seed, no dev fallbacks). You can also override with an explicit `SPRING_PROFILES_ACTIVE`.
 
-To run only the environment check:
+To run only the environment check (`-Mode docker` or `-Mode local`, default `local`):
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\check-env.ps1
+powershell -ExecutionPolicy Bypass -File .\check-env.ps1 -Mode docker
 ```
 
 Requires Node.js v20+ and npm v10+.

@@ -15,6 +15,18 @@
 
 ## 2. Quick Start
 
+### One-click launch (Windows)
+
+Run `.\run-app.bat` from the repository root for zero-setup startup:
+
+- Auto-copies `.env.example` -> `.env` if `.env` is missing (defaults to `ENV=development`) and loads non-empty values from `.env` (no interactive Gmail prompt; still honors `GMAIL_USERNAME` / `GMAIL_APP_PASSWORD` from `.env`).
+- Auto-installs `frontend/node_modules` if missing.
+- **Docker-first**: automatically runs `docker compose up -d --build` (`postgres:16` + Spring Boot backend, no local JDK or PostgreSQL install required) when Docker Desktop is running; falls back to local PostgreSQL + `.\mvnw.cmd spring-boot:run` when Docker is unavailable.
+- Launches Vite on `http://localhost:3000` (skipping a duplicate window if `:3000` is already listening), waits for readiness, and opens `http://localhost:3000` in your browser.
+- Local mode defaults to `dev,seed`; set `ENV=production` and a real `JWT_SECRET` in `.env` for `prod` mode, or set an explicit `SPRING_PROFILES_ACTIVE`.
+
+### Manual setup
+
 ```powershell
 # 1. Create root .env (ENV=development keeps demo data; prod is the default when ENV is unset)
 Copy-Item .env.example .env
@@ -31,8 +43,6 @@ cd ..
 npm --prefix frontend install
 npm --prefix frontend run dev
 ```
-
-*(On Windows with local PostgreSQL 16, you can also run `.\run-app.bat` from the repository root. It defaults to the `dev,seed` profile; to run production mode set `ENV=production` and `JWT_SECRET` in `.env` before running it, or set an explicit `SPRING_PROFILES_ACTIVE`.)*
 
 ---
 
