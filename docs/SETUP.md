@@ -17,19 +17,27 @@
 
 If you have Docker Desktop installed, you can run the full stack (PostgreSQL + backend + frontend) without local Java/Node/Postgres:
 
+### Demo / Presentation Stack (`dev,seed` + Admin UI — recommended for testing & demos)
+
 ```powershell
-docker compose up --build -d
+docker compose -f docker-compose.demo.yml up -d --build
+```
+
+- Frontend: http://localhost:3000 (dev build with Admin portal mockup)
+- Backend API: http://localhost:8080 (Swagger UI: http://localhost:8080/swagger-ui.html)
+- Uses `SPRING_PROFILES_ACTIVE=dev,seed` on its own `postgres_demo_data` volume (seeded demo accounts & activation keys ready out of the box).
+- Stop with: `docker compose -f docker-compose.demo.yml down`
+
+### Production-Style Stack (`prod` — empty schema, no demo seed, no Admin UI)
+
+```powershell
+docker compose up -d --build
 ```
 
 - Frontend: http://localhost:3000
 - Backend API: http://localhost:8080
-- Database starts empty. `docker-compose.yml` sets `SPRING_PROFILES_ACTIVE=prod` by default (schema only, no demo seed data). To start with demo data, change it to `dev,seed` in `docker-compose.yml`.
-
-Stop and remove containers:
-
-```powershell
-docker compose down
-```
+- Stop and remove containers: `docker compose down --remove-orphans`
+- **Troubleshooting Flyway `V2` mismatch**: if you previously ran `dev,seed` against `postgres_data`, switching to `prod` can fail with `Detected applied migration not resolved locally: 2`. Run `docker compose down -v --remove-orphans` once to reset the volume.
 
 ## 2. Quick Start
 
@@ -39,20 +47,17 @@ Run `.\run-app.bat` from the repository root for zero-setup startup:
 
 - Auto-copies `.env.example` -> `.env` if `.env` is missing (defaults to `ENV=development`) and loads non-empty values from `.env` (no interactive Gmail prompt; still honors `GMAIL_USERNAME` / `GMAIL_APP_PASSWORD` from `.env`).
 - Auto-installs `frontend/node_modules` if missing.
-- **Docker-first**: automatically runs `docker compose up -d --build` (`postgres:16` + Spring Boot backend, no local JDK or PostgreSQL install required) when Docker Desktop is running; falls back to local PostgreSQL + `.\mvnw.cmd spring-boot:run` when Docker is unavailable.
-- Launches Vite on `http://localhost:3000` (skipping a duplicate window if `:3000` is already listening), waits for readiness, and opens `http://localhost:3000` in your browser.
+- **Docker-first**: automatically runs `docker compose up -d --build` (containerized `db` + `backend` `prod` + `frontend` `:3000`, skipping duplicate Vite launch since `:3000` is bound by Docker); falls back to local PostgreSQL + `.\mvnw.cmd spring-boot:run` when Docker is unavailable. *(For seeded demo data in Docker, use `docker compose -f docker-compose.demo.yml up -d --build` instead.)*
+- Waits for readiness on `:8080` and `:3000`, then opens `http://localhost:3000` in your browser.
 - Local mode defaults to `dev,seed`; set `ENV=production` and a real `JWT_SECRET` in `.env` for `prod` mode, or set an explicit `SPRING_PROFILES_ACTIVE`.
 
-### Manual setup
+### Manual setup (local without Docker)
 
 ```powershell
 # 1. Create root .env (ENV=development keeps demo data; prod is the default when ENV is unset)
 Copy-Item .env.example .env
 
-# 2. Start PostgreSQL + backend API (http://localhost:8080)
-docker compose up -d --build
-
-# 2b. Or run the backend locally with the demo seed (explicit profiles):
+# 2. Run the backend locally with the demo seed (requires local PostgreSQL 16 on :5432):
 cd backend
 .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=dev,seed"
 cd ..
@@ -121,7 +126,8 @@ Run inside `frontend/` (or from root with `npm --prefix frontend run <script>`):
 ```text
 aralytics/
 ├── .env.example          # Unified root env template (ENV=development|production)
-├── docker-compose.yml    # PostgreSQL 16 + Spring Boot backend (:8080)
+├── docker-compose.yml    # Production-style Docker stack (PostgreSQL 16 + backend :8080 + frontend :3000)
+├── docker-compose.demo.yml # Demo Docker stack (dev,seed + Admin UI + isolated postgres_demo_data)
 ├── run-app.bat           # One-click Windows launcher (backend :8080 + frontend :3000)
 ├── README.md             # Project overview and quick start
 ├── docs/
