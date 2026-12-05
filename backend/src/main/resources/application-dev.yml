@@ -17,6 +17,8 @@ spring:
       mail.smtp.starttls.enable: true
 
 aralytics:
+  jwt:
+    secret: ${JWT_SECRET:dev-only-secret-change-me-in-production-please-0123456789}
   password-reset:
     frontend-base-url: ${FRONTEND_BASE_URL:http://localhost:3000}
 

@@ -36,13 +36,13 @@ aralytics/
 │   │   ├── application-seed.yml            # Opt-in demo seed profile (refused in prod)
 │   │   ├── db/migration/V1__init_postgres.sql        # PostgreSQL baseline schema (19 tables)
 │   │   ├── db/seed/V2__seed_dev_postgres.sql         # Demo school/users/class/activities/submission/feedback
-│   │   └── db/migration_mysql_legacy/                # Preserved MySQL V1-V7/V9 history, not on Flyway classpath
+│   │   └── db/migration_mysql_legacy/                # Preserved legacy pre-PostgreSQL migration history, not on Flyway classpath
 │   ├── postman/                            # Postman collection (Auth, Student, Teacher endpoints) and testing guide
 │   ├── src/main/java/ph/aralytics/backend/
 │   │   ├── AralyticsApplication.java        # Spring Boot entry point
 │   │   ├── ai/                             # DiagnosticEngine.java (seam), MockDiagnosticEngine.java (default), LlmDiagnosticEngine.java (ai-profile stub)
 │   │   ├── config/                         # AralyticsProperties, SecurityConfig, CorsConfig, JacksonConfig, OpenApiConfig, ProductionConfigGuard
-│   │   ├── domain/                         # JPA entities (19 tables: ERD + QuizDraft, TeacherSettings, PasswordResetToken, PilotInquiry) + enums/converters
+│   │   ├── domain/                         # JPA entities/enums (includes ActivationKey, PasswordResetToken, QuizDraft, TeacherSettings, PilotInquiry, etc.)
 │   │   ├── exception/                      # ApiException + BadRequest/Conflict/Forbidden/InvalidCredentials/NotFound/NotImplemented/TooManyRequests, GlobalExceptionHandler
 │   │   ├── repository/                     # Spring Data repositories for users, classes, quizzes, drafts, submissions, feedback, progress, notifications, settings, reset tokens, pilot inquiries
 │   │   ├── security/                       # JwtService, JwtFilter, JwtDenylist, AuthRateLimiter, CustomUserDetailsService, AuthenticatedPrincipal, UserPrincipal

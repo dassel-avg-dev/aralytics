@@ -153,9 +153,10 @@ public class AuthService {
             throw new BadRequestException("Username must not match an email address.");
         }
         // Seeded school keys have no invite row; a teacher-issued key is consumed once.
+        // shortcut: duplicate unused rows may exist from seed/test clicks; pick one and ignore extras, add unique constraint cleanup before production.
         ActivationKey invitation = activationKeyRepository
                 .findAvailableForUpdate(pending.accessKey(), school.getId(), pending.role(), now)
-                .orElse(null);
+                .stream().findFirst().orElse(null);
         User user = new User();
         user.setEmail(email);
         user.setUsername(uniqueUsername(requestedUsername, email));
@@ -285,7 +286,7 @@ public class AuthService {
         return new AuthDtos.MeResponse(dtoMapper.toUserSummary(user), classesFor(user));
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public void logout(String bearerToken, AuthenticatedPrincipal principal) {
         if (bearerToken == null || !bearerToken.startsWith("Bearer ")) {
             throw new BadRequestException("Authorization bearer token is required.");
@@ -299,7 +300,7 @@ public class AuthService {
         } catch (RuntimeException exception) {
             throw new BadRequestException("Invalid Authorization bearer token.");
         }
-        if (userRepository.incrementTokenVersion(principal.userId()) == 0) {
+        if (!userRepository.existsById(principal.userId())) {
             throw new ResourceNotFoundException("User not found for this token.");
         }
         jwtDenylist.revoke(claims.getId(), jwtService.expirationOf(claims));

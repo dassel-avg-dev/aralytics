@@ -102,6 +102,10 @@ export default function AccountActivationScreen() {
     if (status !== 'idle' || !verified) return
     setError(null)
 
+    if (!hasLength || !hasNumber) {
+      setError(new Error('Password must be at least 8 characters and contain at least one number.'))
+      return
+    }
     if (!passwordsMatch) {
       setError(new Error('Passwords do not match. Re-enter both passwords.'))
       return

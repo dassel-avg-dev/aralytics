@@ -1,5 +1,8 @@
 package ph.aralytics.backend.service;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -61,18 +64,18 @@ public class PasswordResetService {
     public void requestReset(String email) {
         userRepository.findByEmailIgnoreCase(email.trim()).ifPresent(user -> {
             tokenRepository.deleteByUserId(user.getId());
+            String rawToken = randomToken();
             PasswordResetToken reset = new PasswordResetToken();
             reset.setUser(user);
-            reset.setToken(randomToken());
+            reset.setToken(hashToken(rawToken));
             reset.setExpiryDate(OffsetDateTime.now(ZoneOffset.UTC).plusMinutes(ttlMinutes));
             tokenRepository.save(reset);
-            String token = reset.getToken();
             String recipient = user.getEmail();
             String name = user.getFullName();
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override
                 public void afterCommit() {
-                    sendEmail(recipient, name, token);
+                    sendEmail(recipient, name, rawToken);
                 }
             });
         });
@@ -80,10 +83,11 @@ public class PasswordResetService {
 
     @Transactional
     public void resetPassword(String token, String newPassword) {
-        PasswordResetToken reset = tokenRepository.findByToken(token)
+        PasswordResetToken reset = tokenRepository.findByTokenForUpdate(hashToken(token))
                 .orElseThrow(() -> new BadRequestException("This reset link is invalid or has expired."));
+        tokenRepository.delete(reset);
+        tokenRepository.flush();
         if (reset.getExpiryDate().isBefore(OffsetDateTime.now(ZoneOffset.UTC))) {
-            tokenRepository.delete(reset);
             throw new BadRequestException("This reset link is invalid or has expired.");
         }
 
@@ -91,7 +95,6 @@ public class PasswordResetService {
         user.setPasswordHash(passwordEncoder.encode(newPassword));
         user.setTokenVersion(user.getTokenVersion() + 1);
         userRepository.save(user);
-        tokenRepository.delete(reset);
     }
 
     private void sendEmail(String recipient, String name, String token) {
@@ -120,5 +123,14 @@ public class PasswordResetService {
         byte[] bytes = new byte[32];
         RANDOM.nextBytes(bytes);
         return HexFormat.of().formatHex(bytes);
+    }
+
+    private String hashToken(String token) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            return HexFormat.of().formatHex(digest.digest(token.getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException exception) {
+            throw new IllegalStateException("SHA-256 is unavailable", exception);
+        }
     }
 }

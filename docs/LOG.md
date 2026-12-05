@@ -223,3 +223,12 @@ Chronological log of steps taken during work sessions on this project, kept rega
 ## Session 2026-12-01 (Admin Portal Docs Sync & PDF Update)
 
 110. Captured Playwright screenshots of `/admin/login` and `/admin/dashboard` and added Must-Have Requirement 4 to `The_Esmys_SS.pdf` (24 pages); consolidated duplicate root markdown copies back into `docs/` and updated `README.md`, `docs/PRD.md` (v2.3), `docs/requirements.md` (v1.3), `docs/HANDOFF.md`, `docs/architecture.md`, `docs/NAVIGATION.md`, `docs/FILETREE.md`, `docs/SETUP.md`, `docs/team-roles.md`, `frontend/tests/README.md`, and `docs/LOG.md` for the 19-route app including `/admin/*`.
+
+---
+
+## Session 2026-12-05 (Final hardening + panel-flow fixes + docs sync)
+
+111. Completed the final pre-panel hardening pass: PostgreSQL/Flyway backend confirmed at V1-V8, tightened production startup guard/JWT secret handling, fixed `run-app.bat` quoting/profile selection, made logout revoke the current JTI (tokenVersion still bumped on password reset/change flows), hashed password reset tokens (SHA-256) with locked atomic reset, lazy-loaded dev-only Admin mockup routes, added in-memory denylist/activation-token sweeps, removed unused `QuizService.firstEnrollment`, and narrowed student activity submission lookups.
+112. Fixed panel-flow edge cases found during audit: activation 500 caused by duplicate unused activation keys now resolves to the first valid key (with regression IT), and Student Activation Step 2 now shows a clear password-rule error before submit when the password is missing 8 chars or a number.
+113. Completed the 5 Must-Have presentation screens wiring (Landing, Unified Login, Student Activation Step 1/2, Teacher Activation Step 1) and addressed 17+ audit items across auth/rate limiting, atomic password reset, duplicate-submit 409 mapping, JWT revocation, and N+1 query elimination; added dev-only Admin portal mockup and Teacher invite/nudge flows.
+114. Verification (latest pass): `backend> .\mvnw.cmd -DskipITs=false verify` (BUILD SUCCESS; Docker-gated Postgres ITs skipped here) and `frontend> npm run build` (success). Working tree left dirty for review.

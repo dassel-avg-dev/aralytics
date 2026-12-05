@@ -19,6 +19,9 @@ public class JwtDenylist {
     public void revoke(String jti, Instant expiresAt) {
         if (jti != null && expiresAt != null) {
             revokedTokens.put(jti, expiresAt);
+            if (revokedTokens.size() % 100 == 0) {
+                sweep();
+            }
         }
     }
 
@@ -35,5 +38,10 @@ public class JwtDenylist {
             return false;
         }
         return true;
+    }
+
+    private void sweep() {
+        Instant now = Instant.now();
+        revokedTokens.entrySet().removeIf(entry -> entry.getValue().isBefore(now));
     }
 }
