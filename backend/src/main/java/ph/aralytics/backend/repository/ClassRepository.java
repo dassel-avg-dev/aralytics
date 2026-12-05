@@ -16,4 +16,6 @@ public interface ClassRepository extends JpaRepository<ClassEntity, Long> {
     Optional<ClassEntity> findByIdAndTeacherId(Long id, Long teacherId);
 
     Optional<ClassEntity> findFirstBySchoolIdAndTeacherIsNullOrderByIdAsc(Long schoolId);
+
+    Optional<ClassEntity> findFirstByCodeIgnoreCase(String code);
 }

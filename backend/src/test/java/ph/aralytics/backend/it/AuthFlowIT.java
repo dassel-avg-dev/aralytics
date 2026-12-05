@@ -139,7 +139,7 @@ class AuthFlowIT extends AbstractApiIT {
         assertThat(token).isNotBlank();
         assertThat(activated.path("user").path("email").asText()).isEqualTo(email);
         assertThat(activated.path("user").path("role").asText()).isEqualTo("STUDENT");
-        assertThat(activated.path("classes")).isNotEmpty();
+        assertThat(activated.path("classes")).isEmpty();
 
         mockMvc.perform(get("/api/auth/me").header(HttpHeaders.AUTHORIZATION, bearer(token)))
                 .andExpect(status().isOk())
@@ -235,8 +235,8 @@ class AuthFlowIT extends AbstractApiIT {
         mockMvc.perform(post("/api/auth/verify-key")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json(java.util.Map.of(
-                        "institutionCode", SCHOOL_CODE,
-                        "accessKey", "WRONG-KEY",
+                        "institutionCode", "WRONG-CODE",
+                        "accessKey", "",
                         "role", "STUDENT"))))
                 .andExpect(status().isUnauthorized());
 
@@ -304,7 +304,7 @@ class AuthFlowIT extends AbstractApiIT {
     }
 
     @Test
-    void teacherInviteIssuesKeyAndActivationCreatesStudent() throws Exception {
+    void teacherInviteReturnsClassCodeAndStudentCanJoinClass() throws Exception {
         String teacherEmail = "maria.santos@university.edu.ph";
         String teacherToken = login(teacherEmail, "teacher123");
         Long schoolId = userRepository.findByEmailIgnoreCase(teacherEmail)
@@ -314,19 +314,14 @@ class AuthFlowIT extends AbstractApiIT {
                 .header(HttpHeaders.AUTHORIZATION, bearer(teacherToken)))
                 .andExpect(status().isCreated())
                 .andReturn();
-        assertThat(body(invite).path("accessKey").asText()).isEqualTo("KEY-8821-PY");
-        assertThat(activationKeyRepository.findFirstByAccessKeyAndSchoolIdAndRoleAndExpiresAtAfter(
-                "KEY-8821-PY", schoolId, Role.STUDENT,
-                OffsetDateTime.now(ZoneOffset.UTC))).isPresent();
+        String classCode = body(invite).path("classCode").asText();
+        assertThat(classCode).isNotBlank();
 
-        String email = uniqueEmail("invited-student");
-        assertThat(userRepository.findByEmailIgnoreCase(email)).isEmpty();
-
+        String email = uniqueEmail("joined-student");
         MvcResult verify = mockMvc.perform(post("/api/auth/verify-key")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json(Map.of(
                         "institutionCode", SCHOOL_CODE,
-                        "accessKey", "KEY-8821-PY",
                         "role", "STUDENT"))))
                 .andExpect(status().isOk())
                 .andReturn();
@@ -336,20 +331,24 @@ class AuthFlowIT extends AbstractApiIT {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json(Map.of(
                         "activationToken", activationToken,
-                        "fullName", "Invited Student",
+                        "fullName", "Joined Student",
                         "email", email,
                         "password", "Student123"))))
                 .andExpect(status().isCreated())
                 .andReturn();
-        assertThat(body(activate).path("token").asText()).isNotBlank();
+        String studentToken = body(activate).path("token").asText();
+        assertThat(studentToken).isNotBlank();
+        assertThat(body(activate).path("classes")).isEmpty();
+
+        mockMvc.perform(post("/api/student/classes/join")
+                .header(HttpHeaders.AUTHORIZATION, bearer(studentToken))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json(Map.of("classCode", classCode))))
+                .andExpect(status().isCreated());
 
         User activated = userRepository.findByEmailIgnoreCase(email).orElseThrow();
         assertThat(activated.getStatus()).isEqualTo(UserStatus.ACTIVE);
         assertThat(activated.getSchool().getId()).isEqualTo(schoolId);
-        assertThat(activationKeyRepository.findFirstByAccessKeyAndSchoolIdAndRoleAndExpiresAtAfter(
-                "KEY-8821-PY", schoolId, Role.STUDENT,
-                OffsetDateTime.now(ZoneOffset.UTC))).isEmpty();
-        assertThat(login(email, "Student123")).isNotBlank();
     }
 
     @Test

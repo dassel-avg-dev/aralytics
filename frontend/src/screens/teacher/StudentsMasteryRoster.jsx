@@ -250,14 +250,9 @@ export default function StudentsMasteryRoster() {
   }
 
   function closeInviteModal() {
-    const issuedKey = Boolean(inviteResult)
     setInviteOpen(false)
     setInviteResult(null)
     setInviteError(null)
-    if (issuedKey) {
-      roster.reload()
-      dashboard.reload()
-    }
   }
 
   async function handleInvite() {
@@ -275,13 +270,14 @@ export default function StudentsMasteryRoster() {
   }
 
   async function copyInviteKey() {
-    if (!inviteResult?.accessKey) return
+    const code = inviteResult?.classCode
+    if (!code) return
     try {
       if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable')
-      await navigator.clipboard.writeText(inviteResult.accessKey)
-      notify('Access key copied to clipboard.')
+      await navigator.clipboard.writeText(code)
+      notify('Class code copied to clipboard.')
     } catch {
-      notify(`Copy this key manually: ${inviteResult.accessKey}`)
+      notify(`Copy this code manually: ${code}`)
     }
   }
 
@@ -334,7 +330,7 @@ export default function StudentsMasteryRoster() {
               <span className="material-symbols-outlined text-[18px] text-primary">forward_to_inbox</span>
               <span>Batch Nudge / Message</span>
             </Button>
-            <Button disabled={inviting} onClick={handleInvite} title="Generate a student activation key" variant="primary">
+            <Button disabled={inviting} onClick={handleInvite} title="Show class code for students to join" variant="primary">
               <span className="material-symbols-outlined text-[18px]">{inviting ? 'progress_activity' : 'person_add'}</span>
               <span>{inviting ? 'Generating Access Key…' : '+ Add Student'}</span>
             </Button>
@@ -750,11 +746,11 @@ export default function StudentsMasteryRoster() {
             <div className="flex items-start justify-between gap-space-sm">
               <div>
                 <h3 className="font-headline-sm text-headline-sm text-on-surface" id="invite-student-title">
-                  {inviteResult ? 'Student Invited' : 'Generating Access Key'}
+                  {inviteResult ? 'Class Code Ready' : 'Loading Class Code'}
                 </h3>
                 <p className="font-body-sm text-body-sm text-on-surface-variant">
                   {inviteResult
-                    ? 'Hand this key to the student.'
+                    ? 'Share this Class Code with your students so they can join your class from their dashboard.'
                     : 'Issuing a new student activation key…'}
                 </p>
               </div>
@@ -775,19 +771,19 @@ export default function StudentsMasteryRoster() {
               <div className="flex flex-col gap-space-md">
                 <div className="rounded-2xl bg-primary-fixed/40 border border-primary/20 p-space-lg text-center flex flex-col gap-1">
                   <span className="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">
-                    Access Key
+                    Class Code
                   </span>
                   <strong className="font-metric-number text-[28px] tracking-wide text-primary break-all">
-                    {inviteResult.accessKey}
+                    {inviteResult.classCode}
                   </strong>
-                  <span className="font-body-sm text-body-sm text-on-surface-variant">Issued by Teacher/Adviser</span>
+                  <span className="font-body-sm text-body-sm text-on-surface-variant">{inviteResult.className || 'Your class'}</span>
                 </div>
                 <Button className="w-full" onClick={copyInviteKey} variant="secondary">
                   <span className="material-symbols-outlined text-[18px]">content_copy</span>
-                  <span>Copy Key</span>
+                  <span>Copy Code</span>
                 </Button>
                 <p className="font-body-sm text-body-sm text-on-surface-variant text-center">
-                  Go to <code className="font-bold text-primary">/register</code> and enter this key with the student&apos;s name, email, and password to activate the account.
+                  Students register at <code className="font-bold text-primary">/register</code> with the school code, then use this class code in <strong>Join New Class</strong> on their dashboard.
                 </p>
                 <Button className="w-full" onClick={closeInviteModal} variant="primary">
                   Done

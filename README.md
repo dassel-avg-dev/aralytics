@@ -98,6 +98,42 @@ with an adapter stub that falls back to it. See [backend/README.md](./backend/RE
 | [docs/FILETREE.md](./docs/FILETREE.md) | Complete directory and file purpose map |
 | [docs/LOG.md](./docs/LOG.md) | Chronological append-only log of project changes |
 
+## Running with Docker
+
+If you have Docker Desktop installed, you can run the full stack (PostgreSQL + backend + frontend) without local Java/Node/Postgres:
+
+```powershell
+docker compose up --build -d
+```
+
+- Frontend: http://localhost:3000
+- Backend API: http://localhost:8080
+- Database starts empty. `docker-compose.yml` sets `SPRING_PROFILES_ACTIVE=prod` by default (schema only, no demo seed data, no dev-only Admin portal).
+
+Stop and remove containers:
+
+```powershell
+docker compose down
+```
+
+## Running the Demo with Docker
+
+Use the demo compose file for panel presentations (dev UI + seeded demo data):
+
+```powershell
+docker compose -f docker-compose.demo.yml up --build -d
+```
+
+- Uses `SPRING_PROFILES_ACTIVE=dev,seed` (seeds demo accounts/keys).
+- Builds the frontend in development mode so dev-only routes (Admin portal mockup) are included.
+- Standard `docker compose up` remains the production-style setup (no admin, no seed data).
+
+Stop demo containers:
+
+```powershell
+docker compose -f docker-compose.demo.yml down
+```
+
 ## Getting Started
 
 ### Prerequisites

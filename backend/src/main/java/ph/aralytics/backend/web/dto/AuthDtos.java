@@ -15,7 +15,7 @@ public final class AuthDtos {
 
     public record VerifyKeyRequest(
             @NotBlank(message = "Institution code is required") String institutionCode,
-            @NotBlank(message = "Access key is required") String accessKey,
+            String accessKey,
             @NotBlank(message = "Role is required") String role) {
     }
 

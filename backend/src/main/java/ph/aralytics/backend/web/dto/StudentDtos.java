@@ -160,4 +160,13 @@ public final class StudentDtos {
             @NotBlank(message = "Option key is required") @Size(max = 16) String key,
             @NotBlank(message = "Option text is required") String text) {
     }
+    public record JoinClassRequest(String classCode) {
+    }
+
+    public record JoinClassResponse(Long classId, String className, String message) {
+    }
+
+    public record ClassSummary(Long classId, String className) {
+    }
+
 }

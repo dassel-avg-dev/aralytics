@@ -93,6 +93,9 @@ export function getStoredClasses() {
 
 export function redirectToLogin() {
   if (typeof window === 'undefined') return
+  const session = getSession()
+  // shortcut: mock admin has no backend; skip 401 redirect so demo admin isn't kicked out by background API calls.
+  if (session?.user?.role === 'ADMIN') return
   if (window.location.pathname !== '/login') {
     window.location.assign('/login')
   }
@@ -381,6 +384,15 @@ export const api = {
   student: {
     dashboard() {
       return apiRequest('/api/student/dashboard')
+    },
+    classes() {
+      return apiRequest('/api/student/classes')
+    },
+    joinClass(classCode) {
+      return apiRequest('/api/student/join-class', {
+        method: 'POST',
+        body: { classCode },
+      })
     },
     progress() {
       return apiRequest('/api/student/progress')
