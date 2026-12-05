@@ -4,7 +4,7 @@ import BrandLogo from '../../components/BrandLogo'
 import Button from '../../components/ui/Button'
 import Badge from '../../components/ui/Badge'
 import Card from '../../components/ui/Card'
-import { api, saveSession } from '../../api/client'
+import { ApiError, api, clearSession, saveSession } from '../../api/client'
 import { describeApiError } from '../../components/DataState'
 
 const CURRENT_YEAR = new Date().getFullYear()
@@ -55,6 +55,19 @@ export default function LoginScreen() {
         identifier: identifier.trim(),
         password,
       })
+      // Block cross-role logins: the selected tab must match the account's role.
+      const wantedRole = role === 'teacher' ? 'TEACHER' : 'STUDENT'
+      if (auth.user?.role && auth.user.role !== wantedRole) {
+        clearSession()
+        setAuthState('idle')
+        setError(new ApiError(
+          auth.user.role === 'STUDENT'
+            ? 'These are student credentials. Please use the Student tab.'
+            : 'These are teacher credentials. Please use the Teacher tab.',
+          { status: 403 },
+        ))
+        return
+      }
       saveSession(auth)
       setAuthState('authenticated')
       // Trust the role returned by the backend, not the selected tab.

@@ -9,7 +9,7 @@ import { DataError } from '../../components/DataState'
 
 const ADMIN_EMAIL = 'admin@school.edu.ph'
 const ADMIN_PASSWORD = 'admin123'
-const IS_DEV = import.meta.env.DEV || import.meta.env.VITE_APP_ENV === 'development'
+const IS_DEMO = import.meta.env.VITE_DEMO_MODE === 'true'
 
 const INPUT_CLASS =
   'w-full bg-surface-container-low text-on-surface placeholder:text-outline/70 border border-outline-variant/50 pl-10 pr-4 py-2.5 sm:py-3 rounded-xl font-body-lg text-[14.5px] transition-all focus:bg-surface-container-lowest focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
@@ -73,7 +73,7 @@ export default function AdminLoginScreen() {
               </p>
             </div>
 
-            {IS_DEV && (
+            {IS_DEMO && (
               <div className="rounded-xl bg-on-primary/10 border border-on-primary/20 p-space-md">
                 <p className="font-label-md text-label-md font-bold uppercase tracking-wide opacity-80">
                   Demo credentials

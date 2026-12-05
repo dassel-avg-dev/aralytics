@@ -9,11 +9,16 @@ import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import ph.aralytics.backend.domain.ClassEntity;
+import ph.aralytics.backend.domain.Enrollment;
 import ph.aralytics.backend.domain.Quiz;
 import ph.aralytics.backend.domain.QuizStatus;
 import ph.aralytics.backend.domain.Submission;
 import ph.aralytics.backend.domain.User;
+import ph.aralytics.backend.exception.BadRequestException;
+import ph.aralytics.backend.exception.ConflictException;
 import ph.aralytics.backend.exception.ResourceNotFoundException;
+import ph.aralytics.backend.repository.ClassRepository;
 import ph.aralytics.backend.repository.EnrollmentRepository;
 import ph.aralytics.backend.repository.ProgressRecordRepository;
 import ph.aralytics.backend.repository.QuizRepository;
@@ -30,16 +35,18 @@ public class DashboardService {
     private final QuizRepository quizRepository;
     private final SubmissionRepository submissionRepository;
     private final ProgressRecordRepository progressRecordRepository;
+    private final ClassRepository classRepository;
     private final DtoMapper dtoMapper;
 
     public DashboardService(UserRepository userRepository, EnrollmentRepository enrollmentRepository,
             QuizRepository quizRepository, SubmissionRepository submissionRepository,
-            ProgressRecordRepository progressRecordRepository, DtoMapper dtoMapper) {
+            ProgressRecordRepository progressRecordRepository, ClassRepository classRepository, DtoMapper dtoMapper) {
         this.userRepository = userRepository;
         this.enrollmentRepository = enrollmentRepository;
         this.quizRepository = quizRepository;
         this.submissionRepository = submissionRepository;
         this.progressRecordRepository = progressRecordRepository;
+        this.classRepository = classRepository;
         this.dtoMapper = dtoMapper;
     }
 
@@ -110,5 +117,51 @@ public class DashboardService {
                 .map(dtoMapper::toConceptMastery)
                 .toList();
         return new StudentDtos.ProgressResponse(student.getId(), student.getFullName(), concepts);
+    }
+
+    @Transactional(readOnly = true)
+    public List<StudentDtos.ClassSummary> studentClasses(Long studentId) {
+        return enrollmentRepository.findAllByStudentId(studentId).stream()
+                .map(enrollment -> new StudentDtos.ClassSummary(
+                        enrollment.getClazz().getId(), enrollment.getClazz().getName()))
+                .toList();
+    }
+    @Transactional
+    public StudentDtos.JoinClassResponse joinClass(Long studentId, String classCode) {
+        if (classCode == null || classCode.isBlank()) {
+            throw new BadRequestException("Class code is required.");
+        }
+        User student = userRepository.findById(studentId)
+                .orElseThrow(() -> new ResourceNotFoundException("Student not found."));
+        String needle = classCode.trim();
+        // shortcut: falls back to class name match for legacy rows without a code; remove name fallback once all classes have codes.
+        ClassEntity clazz = classRepository.findFirstByCodeIgnoreCase(needle)
+                .orElseGet(() -> classRepository.findAll().stream()
+                        .filter(c -> c.getName() != null && c.getName().equalsIgnoreCase(needle))
+                        .findFirst().orElse(null));
+        if (clazz == null) throw new ResourceNotFoundException("Class not found for that code.");
+        if (student.getSchool() != null && clazz.getSchool() != null
+                && !student.getSchool().getId().equals(clazz.getSchool().getId())) {
+            throw new BadRequestException("This class belongs to a different school.");
+        }
+        if (enrollmentRepository.existsByStudentIdAndClazzId(studentId, clazz.getId())) {
+            throw new ConflictException("You are already enrolled in this class.");
+        }
+        boolean sameSubject = enrollmentRepository.findAllByStudentId(studentId).stream()
+                .anyMatch(e -> e.getClazz().getName() != null
+                        && e.getClazz().getName().equalsIgnoreCase(clazz.getName()));
+        if (sameSubject) {
+            throw new ConflictException("You are already enrolled in a class with this subject.");
+        }
+        Enrollment enrollment = new Enrollment();
+        enrollment.setStudent(student);
+        enrollment.setClazz(clazz);
+        try {
+            enrollmentRepository.saveAndFlush(enrollment);
+        } catch (org.springframework.dao.DataIntegrityViolationException e) {
+            // shortcut: relies on DB unique constraint as race backstop; safe for duplicate join clicks.
+            throw new ConflictException("You are already enrolled in this class.");
+        }
+        return new StudentDtos.JoinClassResponse(clazz.getId(), clazz.getName(), "Joined class successfully.");
     }
 }

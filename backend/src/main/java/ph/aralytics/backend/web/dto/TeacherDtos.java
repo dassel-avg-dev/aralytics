@@ -17,7 +17,7 @@ public final class TeacherDtos {
     private TeacherDtos() {
     }
 
-    public record InviteStudentResponse(String accessKey) {
+    public record InviteStudentResponse(String classCode, String className) {
     }
 
     public record BatchNudgeRequest(

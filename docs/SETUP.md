@@ -13,6 +13,24 @@
 
 ---
 
+## Running with Docker
+
+If you have Docker Desktop installed, you can run the full stack (PostgreSQL + backend + frontend) without local Java/Node/Postgres:
+
+```powershell
+docker compose up --build -d
+```
+
+- Frontend: http://localhost:3000
+- Backend API: http://localhost:8080
+- Database starts empty. `docker-compose.yml` sets `SPRING_PROFILES_ACTIVE=prod` by default (schema only, no demo seed data). To start with demo data, change it to `dev,seed` in `docker-compose.yml`.
+
+Stop and remove containers:
+
+```powershell
+docker compose down
+```
+
 ## 2. Quick Start
 
 ```powershell

@@ -16,7 +16,7 @@ const ADMIN_NAV_ITEMS = [
 ]
 
 export default function Sidebar({ open = false, onClose, role }) {
-  const isAdmin = import.meta.env.DEV && role === 'ADMIN'
+  const isAdmin = import.meta.env.VITE_DEMO_MODE === 'true' && role === 'ADMIN'
   const items = isAdmin ? ADMIN_NAV_ITEMS : NAV_ITEMS
   const user = getStoredUser()
   const displayName = user?.fullName || (isAdmin ? 'Administrator' : 'Teacher')

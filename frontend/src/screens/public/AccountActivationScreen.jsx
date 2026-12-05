@@ -9,6 +9,7 @@ import { DataError } from '../../components/DataState'
 
 const CURRENT_YEAR = new Date().getFullYear()
 const IS_PROD = import.meta.env.PROD || import.meta.env.VITE_APP_ENV === 'production'
+const IS_DEMO = import.meta.env.VITE_DEMO_MODE === 'true'
 
 const KEY_PLACEHOLDERS = IS_PROD
   ? { school: 'SCHOOL-CODE-2025', student: 'ACCESS-KEY', educator: 'FACULTY-PIN' }
@@ -178,7 +179,9 @@ export default function AccountActivationScreen() {
                   Activate Your Account
                 </h1>
                 <p className="font-body-lg text-body-lg text-on-surface-variant max-w-[500px] text-center mb-5 leading-relaxed">
-                  Enter your school-issued registration key or credentials to link your academic profile with Aralytics.
+                  {isStudent
+                    ? 'Enter your school code to create your student account. You can join classes from your dashboard after signup.'
+                    : 'Enter your school code and faculty PIN to link your teaching profile with Aralytics.'}
                 </p>
 
                 <div aria-label="Activation steps" className="w-full max-w-[440px] grid grid-cols-2 gap-2 mb-5">
@@ -246,21 +249,21 @@ export default function AccountActivationScreen() {
                 <form className="space-y-4" id="verify-key-form" onSubmit={handleVerifyKey}>
                   {error && <DataError error={error} />}
 
-                  {!IS_PROD && (
+                  {IS_DEMO && (
                     <div className="p-3 bg-surface-container-low border border-outline-variant/50 rounded-xl flex items-center justify-between gap-3">
                       <span className="font-label-md text-[13px] text-on-surface-variant">
-                        Demo environment: prefill a valid {isStudent ? 'student' : 'faculty'} key.
+                        Demo environment: prefill {isStudent ? 'school code' : 'a valid faculty key'}.
                       </span>
                       <button
                         className="shrink-0 px-3 py-1.5 min-h-[36px] rounded-lg bg-surface-container-lowest border border-outline-variant/60 font-label-md text-[13px] font-semibold text-primary hover:bg-primary-fixed/40 transition-colors cursor-pointer"
                         onClick={() => {
                           setInstitutionCode('STJUDE-MNL-2025')
-                          setAccessKey(isStudent ? 'KEY-8821-PY' : 'FAC-2025-DEPED')
+                          setAccessKey(isStudent ? '' : 'FAC-2025-DEPED')
                           setError(null)
                         }}
                         type="button"
                       >
-                        Fill Demo Key
+                        {isStudent ? 'Fill Demo Code' : 'Fill Demo Key'}
                       </button>
                     </div>
                   )}
@@ -270,7 +273,7 @@ export default function AccountActivationScreen() {
                       <label className="font-label-lg text-[15px] font-semibold text-on-surface" htmlFor="institution-code">
                         School or Institution Code
                       </label>
-                      {!IS_PROD && (
+                      {IS_DEMO && (
                         <span className="font-label-md text-label-md text-on-surface-variant">e.g. STJUDE-MNL-2025</span>
                       )}
                     </div>
@@ -289,29 +292,31 @@ export default function AccountActivationScreen() {
                     </div>
                   </div>
 
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-1.5">
-                      <label className="font-label-lg text-[15px] font-semibold text-on-surface" htmlFor="access-key" id="key-label">
-                        {isStudent ? 'Access Key or Student ID' : 'Faculty Registration PIN'}
-                      </label>
-                      <span className="font-label-md text-label-md text-on-surface-variant" id="key-hint">
-                        {isStudent ? 'Issued by Teacher/Adviser' : 'Issued by School Admin'}
-                      </span>
+                  {!isStudent && (
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-1.5">
+                        <label className="font-label-lg text-[15px] font-semibold text-on-surface" htmlFor="access-key" id="key-label">
+                          Faculty Registration PIN
+                        </label>
+                        <span className="font-label-md text-label-md text-on-surface-variant" id="key-hint">
+                          Issued by School Admin
+                        </span>
+                      </div>
+                      <div className="relative flex items-center">
+                        <span className="material-symbols-outlined absolute left-3.5 text-outline text-[22px] pointer-events-none">key</span>
+                        <input
+                          autoComplete="off"
+                          className={`${INPUT_CLASS} uppercase tracking-wider`}
+                          id="access-key"
+                          onChange={(e) => setAccessKey(e.target.value)}
+                          placeholder={KEY_PLACEHOLDERS.educator}
+                          required
+                          type="text"
+                          value={accessKey}
+                        />
+                      </div>
                     </div>
-                    <div className="relative flex items-center">
-                      <span className="material-symbols-outlined absolute left-3.5 text-outline text-[22px] pointer-events-none">key</span>
-                      <input
-                        autoComplete="off"
-                        className={`${INPUT_CLASS} uppercase tracking-wider`}
-                        id="access-key"
-                        onChange={(e) => setAccessKey(e.target.value)}
-                        placeholder={isStudent ? KEY_PLACEHOLDERS.student : KEY_PLACEHOLDERS.educator}
-                        required
-                        type="text"
-                        value={accessKey}
-                      />
-                    </div>
-                  </div>
+                  )}
 
                   <Button
                     className="w-full"
@@ -359,7 +364,7 @@ export default function AccountActivationScreen() {
                     </button>
                   </div>
 
-                  {!IS_PROD && (
+                  {IS_DEMO && (
                     <div className="p-3 bg-surface-container-low border border-outline-variant/50 rounded-xl flex items-center justify-between gap-3">
                       <span className="font-label-md text-[13px] text-on-surface-variant">
                         Demo environment: prefill profile &amp; credentials.

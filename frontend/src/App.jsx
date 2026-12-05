@@ -28,16 +28,17 @@ const AdminLoginScreen = lazy(() => import('./screens/admin/AdminLoginScreen'))
 // Shared
 import ForbiddenScreen from './screens/shared/ForbiddenScreen'
 import ProfileScreen from './screens/shared/ProfileScreen'
+import Button from './components/ui/Button'
+import Card from './components/ui/Card'
 
-const IS_DEV = import.meta.env.DEV
+const IS_DEMO = import.meta.env.VITE_DEMO_MODE === 'true'
 
 function RequireAuth({ role, children }) {
   const location = useLocation()
   const session = getSession()
 
   if (!session?.token) {
-    const loginPath = IS_DEV && role === 'ADMIN' ? '/admin/login' : '/login'
-    return <Navigate replace state={{ from: location.pathname }} to={loginPath} />
+    return <Navigate replace state={{ from: location.pathname }} to="/login" />
   }
 
   const userRole = session.user?.role
@@ -54,12 +55,49 @@ function RequireAuth({ role, children }) {
   return children
 }
 
+/** Inline notice for admin routes: no redirects, never touches the user's session. */
+function AdminNotice({ message, backPath }) {
+  return (
+    <div className="bg-surface font-body-md text-on-surface min-h-dvh flex items-center justify-center p-4">
+      <Card variant="elevated" className="max-w-md p-6 text-center flex flex-col items-center gap-3">
+        <span aria-hidden="true" className="material-symbols-outlined text-error text-[32px]">admin_panel_settings</span>
+        <h1 className="font-headline-sm text-headline-sm font-bold text-on-surface">Admin Panel</h1>
+        <p className="font-body-sm text-body-sm text-on-surface-variant">{message}</p>
+        {backPath && <Button to={backPath} variant="secondary">Back to my dashboard</Button>}
+      </Card>
+    </div>
+  )
+}
+
+/** Admin demo guard: checks demo mode + mock token; never wipes or redirects a standard session. */
+function RequireAdmin({ children }) {
+  const session = getSession()
+  const role = session?.user?.role
+
+  if (!IS_DEMO) {
+    return <AdminNotice message="You must be in Demo Mode to view the Admin panel." />
+  }
+  if (!session?.token || (role !== 'ADMIN' || session.token !== 'mock-admin-token')) {
+    if (role === 'STUDENT' || role === 'TEACHER') {
+      return (
+        <AdminNotice
+          backPath={role === 'TEACHER' ? '/teacher/dashboard' : '/student/dashboard'}
+          message={`You are currently logged in as a ${role === 'TEACHER' ? 'Teacher' : 'Student'}. Log out to view the Admin panel.`}
+        />
+      )
+    }
+    return <Suspense fallback={null}><AdminLoginScreen /></Suspense>
+  }
+
+  return children
+}
+
 function AppShell({ children }) {
   const [navOpen, setNavOpen] = useState(false)
   const { pathname } = useLocation()
   const session = getSession()
   const role = session?.token ? session?.user?.role : null
-  const inAdminApp = IS_DEV && role === 'ADMIN' && pathname.startsWith('/admin/')
+  const inAdminApp = IS_DEMO && role === 'ADMIN' && pathname.startsWith('/admin/')
   const inTeacherApp =
     role === 'TEACHER' && (pathname.startsWith('/teacher/') || pathname === '/profile')
   const inStudentApp =
@@ -119,9 +157,16 @@ export default function App() {
           <Route element={<RequireAuth role="TEACHER"><TeacherClassroomSettings /></RequireAuth>} path="/teacher/settings" />
           <Route element={<Navigate replace to="/teacher/dashboard" />} path="/teacher" />
 
-          {/* Admin demo (dev only) */}
-          {IS_DEV && <Route element={<Suspense fallback={null}><AdminLoginScreen /></Suspense>} path="/admin/login" />}
-          {IS_DEV && <Route element={<RequireAuth role="ADMIN"><Suspense fallback={null}><AdminDashboard /></Suspense></RequireAuth>} path="/admin/dashboard" />}
+          {/* Admin demo (VITE_DEMO_MODE=true; a notice card shows otherwise) */}
+          <Route
+            element={
+              IS_DEMO
+                ? <Suspense fallback={null}><AdminLoginScreen /></Suspense>
+                : <AdminNotice message="You must be in Demo Mode to view the Admin panel." />
+            }
+            path="/admin/login"
+          />
+          <Route element={<RequireAdmin><Suspense fallback={null}><AdminDashboard /></Suspense></RequireAdmin>} path="/admin/dashboard" />
 
           {/* Shared pages */}
           <Route element={<ForbiddenScreen />} path="/forbidden" />

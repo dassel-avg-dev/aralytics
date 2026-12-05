@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, getStoredUser } from '../../api/client'
 import { useApiResource } from '../../api/useApiResource'
@@ -59,6 +60,31 @@ function conceptCategory(concept) {
 export default function StudentDashboard() {
   const dashboard = useApiResource(() => api.student.dashboard(), [])
   const activities = useApiResource(() => api.student.activities(), [])
+  const classes = useApiResource(() => api.student.classes(), [])
+  const [joinOpen, setJoinOpen] = useState(false)
+  const [classCode, setClassCode] = useState('')
+  const [joining, setJoining] = useState(false)
+  const [joinError, setJoinError] = useState(null)
+  const [selectedClassId, setSelectedClassId] = useState('all')
+
+  async function handleJoinClass(event) {
+    event.preventDefault()
+    setJoinError(null)
+    setJoining(true)
+    try {
+      const res = await api.student.joinClass(classCode.trim())
+      setJoinOpen(false)
+      setClassCode('')
+      if (res?.classId) setSelectedClassId(String(res.classId))
+      dashboard.reload()
+      activities.reload()
+      classes.reload()
+    } catch (err) {
+      setJoinError(err)
+    } finally {
+      setJoining(false)
+    }
+  }
 
   const user = getStoredUser()
   const firstName = user?.fullName?.split(' ')[0] || 'there'
@@ -72,17 +98,21 @@ export default function StudentDashboard() {
     .sort((a, b) => b.pct - a.pct)
 
   const activityList = Array.isArray(activities.data) ? activities.data : []
-  const pendingActivities = activityList.filter((activity) => activity.status !== 'COMPLETED')
+  // Classes come straight from the enrollment endpoint so a class with 0 activities still shows up.
+  const myClasses = (Array.isArray(classes.data) ? classes.data : [])
+    .map((c) => ({ id: c.classId, name: c.className || `Class ${c.classId}` }))
+  const filteredActivities = selectedClassId === 'all' ? activityList : activityList.filter(a => String(a.classId) === String(selectedClassId))
+  const pendingActivities = filteredActivities.filter((activity) => activity.status !== 'COMPLETED')
   const priorityActivity =
-    activityList.find((activity) => activity.status === 'REMEDIAL') ||
+    filteredActivities.find((activity) => activity.status === 'REMEDIAL') ||
     pendingActivities[0] ||
-    activityList[0] ||
+    filteredActivities[0] ||
     null
   const recentScore = Array.isArray(dashboard.data?.recentScores)
     ? dashboard.data.recentScores[0]
     : null
-  const completedCount = dashboard.data?.completedCount ?? 0
-  const assignedCount = dashboard.data?.assignedCount ?? activityList.length
+  const completedCount = filteredActivities.filter((a) => a.status === 'COMPLETED').length
+  const assignedCount = filteredActivities.length
   const strongestConcept = conceptMastery[0] || null
   const weakestConcept = conceptMastery.length
     ? conceptMastery[conceptMastery.length - 1]
@@ -122,6 +152,18 @@ export default function StudentDashboard() {
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2.5">
+              {myClasses.length > 0 && (
+                <select
+                  className="bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3.5 py-2 font-label-md text-label-md text-on-surface font-semibold focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  onChange={(e) => setSelectedClassId(e.target.value)}
+                  value={selectedClassId}
+                >
+                  <option value="all">All Classes</option>
+                  {myClasses.map((c) => (
+                    <option key={c.id} value={String(c.id)}>{c.name}</option>
+                  ))}
+                </select>
+              )}
               <div className="inline-flex items-center gap-2 bg-surface-container-lowest border border-outline-variant/60 px-3.5 py-2 rounded-xl min-h-[44px]">
                 <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-primary">
                   assignment_turned_in
@@ -138,6 +180,10 @@ export default function StudentDashboard() {
                   {streakDays} {streakDays === 1 ? 'Day' : 'Days'} Streak
                 </span>
               </div>
+              <Button size="md" onClick={() => { setJoinError(null); setJoinOpen(true) }} variant="secondary">
+                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">group_add</span>
+                <span>Join New Class</span>
+              </Button>
               <Button
                 size="md"
                 to={priorityActivity ? `/student/quiz?id=${priorityActivity.id}` : '/student/activities'}
@@ -625,6 +671,38 @@ export default function StudentDashboard() {
               © {CURRENT_YEAR} Aralytics Learning Platform. All rights reserved.
             </p>
           </footer>
+
+          {joinOpen && (
+            <div
+              aria-labelledby="join-class-title"
+              aria-modal="true"
+              className="fixed inset-0 z-50 bg-on-surface/40 backdrop-blur-sm flex items-center justify-center p-4"
+              onClick={(event) => { if (event.target === event.currentTarget && !joining) setJoinOpen(false) }}
+              role="dialog"
+            >
+              <Card className="w-full max-w-md p-6" variant="elevated">
+                <div className="flex items-start justify-between gap-4 mb-4">
+                  <div>
+                    <h3 className="font-headline-sm text-headline-sm text-on-surface" id="join-class-title">Join a Class</h3>
+                    <p className="font-body-sm text-body-sm text-on-surface-variant mt-1">Enter the class code/name from your teacher.</p>
+                  </div>
+                  <button aria-label="Close join class dialog" className="min-w-[44px] min-h-[44px] rounded-lg text-on-surface-variant hover:bg-surface-container flex items-center justify-center" disabled={joining} onClick={() => setJoinOpen(false)} type="button">
+                    <span aria-hidden="true" className="material-symbols-outlined text-[20px]">close</span>
+                  </button>
+                </div>
+                <form className="flex flex-col gap-4" onSubmit={handleJoinClass}>
+                  {joinError && <DataError error={joinError} />}
+                  <label className="flex flex-col gap-1.5">
+                    <span className="font-label-md text-label-md text-on-surface font-semibold">Class Code</span>
+                    <input className="w-full px-4 py-3 rounded-xl border border-outline-variant/60 bg-surface-container-lowest font-body-md text-body-md text-on-surface" onChange={(e) => setClassCode(e.target.value)} placeholder="e.g. CS101-A" required value={classCode} />
+                  </label>
+                  <Button className="w-full" disabled={joining} type="submit" variant="primary">
+                    {joining ? 'Joining...' : 'Join Class'}
+                  </Button>
+                </form>
+              </Card>
+            </div>
+          )}
         </>
       )}
     </div>

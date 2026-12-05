@@ -25,6 +25,9 @@ public class ClassEntity {
     @Column(nullable = false, length = 160)
     private String name;
 
+    @Column(length = 32)
+    private String code;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "schoolId", nullable = false)
     private School school;
@@ -51,6 +54,14 @@ public class ClassEntity {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public String getCode() {
+        return code;
+    }
+
+    public void setCode(String code) {
+        this.code = code;
     }
 
     public School getSchool() {

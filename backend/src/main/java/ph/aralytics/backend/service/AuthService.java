@@ -1,6 +1,7 @@
 package ph.aralytics.backend.service;
 
 import java.nio.charset.StandardCharsets;
+import java.security.SecureRandom;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.OffsetDateTime;
@@ -45,7 +46,8 @@ import ph.aralytics.backend.web.dto.TeacherDtos;
 @Service
 public class AuthService {
 
-    private static final String DEMO_STUDENT_ACCESS_KEY = "KEY-8821-PY";
+    private static final char[] KEY_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789".toCharArray();
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     private final SchoolRepository schoolRepository;
     private final UserRepository userRepository;
@@ -80,7 +82,7 @@ public class AuthService {
     }
 
     /**
-     * No public self-signup: a valid institution code plus an issued access key is required.
+     * Teachers verify with institution code + faculty PIN. Students verify with institution code only.
      * Errors stay deliberately generic so callers cannot enumerate schools or keys.
      */
     public AuthDtos.VerifyKeyResponse verifyKey(AuthDtos.VerifyKeyRequest request) {
@@ -91,18 +93,18 @@ public class AuthService {
         School school = schoolRepository.findByInstitutionCodeIgnoreCase(request.institutionCode().trim())
                 .orElseThrow(() -> {
                     authRateLimiter.recordFailure(limiterKey);
-                    return new InvalidCredentialsException("Invalid institution code or access key.");
+                    return new InvalidCredentialsException(role == Role.STUDENT ? "Invalid institution code." : "Invalid institution code or access key.");
                 });
 
-        String expectedHash = role == Role.STUDENT
-                ? school.getStudentActivationKeyHash()
-                : school.getTeacherActivationKeyHash();
-        boolean issuedKey = activationKeyRepository.existsByAccessKeyAndSchoolIdAndRoleAndExpiresAtAfter(
-                accessKey, school.getId(), role, OffsetDateTime.now(ZoneOffset.UTC));
-        if (!issuedKey && !keyMatches(accessKey, expectedHash)) {
-            authRateLimiter.recordFailure(limiterKey);
-            throw new InvalidCredentialsException("Invalid institution code or access key.");
+        if (role == Role.TEACHER) {
+            boolean issuedKey = !accessKey.isBlank() && activationKeyRepository.existsByAccessKeyAndSchoolIdAndRoleAndExpiresAtAfter(
+                    accessKey, school.getId(), role, OffsetDateTime.now(ZoneOffset.UTC));
+            if (!issuedKey && !keyMatches(accessKey, school.getTeacherActivationKeyHash())) {
+                authRateLimiter.recordFailure(limiterKey);
+                throw new InvalidCredentialsException("Invalid institution code or access key.");
+            }
         }
+        // shortcut: student self-signup requires only a valid institution code; add issued-student-key gate when onboarding is restricted.
 
         ActivationTokenStore.PendingActivation pending =
                 activationTokenStore.issue(school.getId(), role, accessKey);
@@ -119,19 +121,20 @@ public class AuthService {
         if (principal.schoolId() == null) {
             throw new BadRequestException("Teacher is not linked to a school.");
         }
-        if (!schoolRepository.existsById(principal.schoolId())) {
-            throw new ResourceNotFoundException("School not found for this teacher.");
+        ClassEntity clazz = classRepository.findAllByTeacherIdOrderByIdAsc(principal.userId()).stream()
+                .findFirst()
+                .orElseThrow(() -> new ResourceNotFoundException("No class found for this teacher."));
+        if (clazz.getCode() == null || clazz.getCode().isBlank()) {
+            // shortcut: code is generated once and stored; add a DB unique constraint before multi-school scale.
+            String base = "CLS-" + clazz.getId();
+            String code = base;
+            for (int i = 1; classRepository.findFirstByCodeIgnoreCase(code).filter(c -> !c.getId().equals(clazz.getId())).isPresent(); i++) {
+                code = base + "-" + i;
+            }
+            clazz.setCode(code);
+            classRepository.save(clazz);
         }
-
-        ActivationKey key = new ActivationKey();
-        // shortcut: one demo key is reused for all invites; use per-invite keys + delivery before production.
-        key.setAccessKey(DEMO_STUDENT_ACCESS_KEY);
-        key.setSchoolId(principal.schoolId());
-        key.setRole(Role.STUDENT);
-        key.setExpiresAt(OffsetDateTime.now(ZoneOffset.UTC).plusDays(7));
-        activationKeyRepository.save(key);
-
-        return new TeacherDtos.InviteStudentResponse(DEMO_STUDENT_ACCESS_KEY);
+        return new TeacherDtos.InviteStudentResponse(clazz.getCode(), clazz.getName());
     }
 
     @Transactional
@@ -154,7 +157,7 @@ public class AuthService {
         }
         // Seeded school keys have no invite row; a teacher-issued key is consumed once.
         // shortcut: duplicate unused rows may exist from seed/test clicks; pick one and ignore extras, add unique constraint cleanup before production.
-        ActivationKey invitation = activationKeyRepository
+        ActivationKey invitation = pending.accessKey().isBlank() ? null : activationKeyRepository
                 .findAvailableForUpdate(pending.accessKey(), school.getId(), pending.role(), now)
                 .stream().findFirst().orElse(null);
         User user = new User();
@@ -182,21 +185,8 @@ public class AuthService {
             activationKeyRepository.delete(invitation);
         }
 
-        if (pending.role() == Role.STUDENT
-                && enrollmentRepository.findAllByStudentId(activated.getId()).isEmpty()) {
-            ClassEntity clazz = classRepository.findAllBySchoolIdOrderByIdAsc(school.getId()).stream()
-                    .findFirst()
-                    .orElseGet(() -> {
-                        ClassEntity created = new ClassEntity();
-                        created.setName("General Section");
-                        created.setSchool(school);
-                        return classRepository.save(created);
-                    });
-            Enrollment enrollment = new Enrollment();
-            enrollment.setStudent(activated);
-            enrollment.setClazz(clazz);
-            enrollmentRepository.save(enrollment);
-        } else if (pending.role() == Role.TEACHER) {
+        // shortcut: student self-signup no longer auto-enrolls in a class; they join via class code from dashboard.
+        if (pending.role() == Role.TEACHER) {
             ClassEntity clazz = classRepository
                     .findFirstBySchoolIdAndTeacherIsNullOrderByIdAsc(school.getId())
                     .orElseGet(() -> {

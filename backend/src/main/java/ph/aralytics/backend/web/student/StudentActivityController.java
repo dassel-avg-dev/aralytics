@@ -47,6 +47,14 @@ public class StudentActivityController {
         return dashboardService.studentDashboard(principal.userId());
     }
 
+    @GetMapping("/classes")
+    @PreAuthorize("hasRole('STUDENT')")
+    @Operation(summary = "Classes the student is enrolled in")
+    public java.util.List<StudentDtos.ClassSummary> classes(
+            @AuthenticationPrincipal AuthenticatedPrincipal principal) {
+        return dashboardService.studentClasses(principal.userId());
+    }
+
     @GetMapping("/progress")
     @PreAuthorize("hasRole('STUDENT')")
     @Operation(summary = "Concept mastery for the authenticated student")
@@ -100,4 +108,14 @@ public class StudentActivityController {
         StudentDtos.SubmitResponse response = submissionService.submit(principal.userId(), quizId, request);
         return ResponseEntity.status("READY".equals(response.feedbackStatus()) ? 200 : 202).body(response);
     }
+    @PostMapping({"/join-class", "/classes/join"})
+    @PreAuthorize("hasRole('STUDENT')")
+    @Operation(summary = "Join a class by class code/name")
+    public ResponseEntity<StudentDtos.JoinClassResponse> joinClass(
+            @AuthenticationPrincipal AuthenticatedPrincipal principal,
+            @RequestBody StudentDtos.JoinClassRequest request) {
+        String code = request == null ? null : request.classCode();
+        return ResponseEntity.status(201).body(dashboardService.joinClass(principal.userId(), code));
+    }
+
 }
