@@ -114,12 +114,11 @@ public class AuthController {
     }
 
     @PutMapping("/profile/password")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("isAuthenticated()")
-    @Operation(summary = "Change the current user's password")
-    public void changePassword(
+    @Operation(summary = "Change the current user's password and return a fresh session token")
+    public AuthDtos.AuthResponse changePassword(
             @AuthenticationPrincipal AuthenticatedPrincipal principal,
             @Valid @RequestBody AuthDtos.ProfileUpdateRequest request) {
-        authService.changePassword(principal.userId(), request);
+        return authService.changePassword(principal.userId(), request);
     }
 }

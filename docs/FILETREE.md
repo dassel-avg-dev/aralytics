@@ -27,8 +27,6 @@ aralytics/
 │   ├── README.md                           # Backend setup, env vars, API map, security/data decisions, tests, limitations
 │   ├── .gitignore / .dockerignore          # Backend build output, .env, IDE files; Docker build context excludes
 │   ├── Dockerfile                          # Multi-stage Maven build + Temurin 21 JRE, non-root runtime
-│   ├── docker/
-│   │   └── postgres-init.sql               # Creates aralytics_prod alongside aralytics on fresh Postgres volume init
 │   ├── src/main/resources/
 │   │   ├── application.yml                 # Base config: datasource, JPA, Flyway, JWT/activation/CORS properties, health-only Actuator
 │   │   ├── application-dev.yml             # Dev profile: dev seed + Swagger UI + debug logging

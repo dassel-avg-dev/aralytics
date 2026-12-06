@@ -187,8 +187,8 @@ See [docs/SETUP.md](./docs/SETUP.md).
 
 Requires JDK 21+ and PostgreSQL 16+ (or Docker). The API runs at `http://localhost:8080`. `run-app.bat` defaults to `dev,seed` unless `ENV=production`/`prod` is set or you set an explicit `SPRING_PROFILES_ACTIVE`.
 
-- `dev,seed` (default local mode): uses `aralytics` DB (Flyway V1-V8 + V2 seed), Swagger UI on, demo accounts/keys available.
-- `prod` (`ENV=production` or `prod`): uses `aralytics_prod` DB (schema only, V1-V8), Swagger disabled, and `ProductionConfigGuard` requires a real `JWT_SECRET` (>= 32 bytes, not the dev default). Set both `ENV=production` and `JWT_SECRET` before running production mode.
+- `dev,seed` (default local mode): uses `aralytics` DB (Flyway V1-V11 + V2/V9/V12 seed), Swagger UI on, demo accounts/keys available.
+- `prod` (`ENV=production` or `prod`): uses `aralytics_prod` DB (schema only, V1-V11), Swagger disabled, and `ProductionConfigGuard` requires a real `JWT_SECRET` (>= 32 bytes, not the dev default). Set both `ENV=production` and `JWT_SECRET` before running production mode.
 
 ```powershell
 # Option 1: Docker Compose (at repo root — reads root .env automatically)
@@ -197,17 +197,17 @@ docker compose up -d --build      # starts postgres + backend
 docker compose down               # stop containers
 ```
 
-Fresh Docker volumes auto-create both `aralytics` and `aralytics_prod` via `backend/docker/postgres-init.sql`. If you already have a pre-existing `postgres_data` Docker volume from earlier runs, create `aralytics_prod` once manually:
+Fresh volumes start with only the `aralytics` database. If you use production mode, create `aralytics_prod` once inside the running container:
 
 ```powershell
-docker exec aralytics-postgres psql -U postgres -c "CREATE DATABASE aralytics_prod;"
+docker exec aralytics-db psql -U postgres -c "CREATE DATABASE aralytics_prod;"
 ```
 
 Or run PostgreSQL in Docker and the backend locally via the Maven wrapper:
 
 ```powershell
 # Option 2: Maven wrapper against Postgres on localhost:5432
-docker compose up -d postgres     # from repo root
+docker compose up -d db     # from repo root
 cd backend
 Get-Content ..\.env | Where-Object { $_ -match '^[A-Za-z_][A-Za-z0-9_]*=.+' } | ForEach-Object { $k,$v = $_ -split '=',2; Set-Item "Env:$k" $v }
 .\mvnw.cmd spring-boot:run

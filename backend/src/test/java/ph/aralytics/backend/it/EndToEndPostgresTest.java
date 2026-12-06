@@ -84,6 +84,9 @@ class EndToEndPostgresTest {
         registry.add("spring.flyway.locations", () -> "classpath:db/migration,classpath:db/seed");
         registry.add("spring.jpa.hibernate.ddl-auto", () -> "validate");
         registry.add("spring.sql.init.mode", () -> "never");
+        // application-test.yml defers init for H2 (Hibernate creates the schema there); with Flyway
+        // enabled it creates a flyway <-> entityManagerFactory depends-on cycle, so undo it here.
+        registry.add("spring.jpa.defer-datasource-initialization", () -> "false");
     }
 
     @Autowired
@@ -112,7 +115,8 @@ class EndToEndPostgresTest {
 
         assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM app_user", Integer.class))
                 .isEqualTo(2);
-        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM quiz", Integer.class))
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM quiz WHERE id <= 3", Integer.class))
                 .isEqualTo(3);
         assertThat(jdbcTemplate.queryForObject(
                 "SELECT institutionCode FROM school WHERE id = 1", String.class))
@@ -155,10 +159,10 @@ class EndToEndPostgresTest {
                                 Map.of("key", "1", "text", "One"),
                                 Map.of("key", "2", "text", "Two"),
                                 Map.of("key", "3", "text", "Three"),
-                                Map.of("key", "4", "text", "Four"))),
+                                Map.of("key", "4", "text", "Four")),
                         "correctAnswer", "1",
                         "points", 1,
-                        "concepts", List.of("Variables")));
+                        "concepts", List.of("Variables"))));
 
         MvcResult created = mockMvc.perform(post("/api/teacher/activities")
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + teacherToken)
@@ -186,13 +190,20 @@ class EndToEndPostgresTest {
 
         JsonNode body = objectMapper.readTree(
                 submit.getResponse().getContentAsString(StandardCharsets.UTF_8));
-        assertThat(body.path("score").asText()).isEqualTo("100.00");
+        // score is a JSON number; comparing asText would reformat 100.00 to 100.0.
+        assertThat(body.path("score").asDouble()).isEqualTo(100.00);
     }
 
     @Test
     void concurrentDuplicateSubmitReturnsOneSuccessAndOneConflict() throws Exception {
+        // Quiz 2 carries the seed's completed submission; publish DRAFT quiz 3 so the
+        // student races on an activity no earlier test or seed row has submitted.
+        String teacherToken = login("maria.santos@university.edu.ph", "teacher123");
+        mockMvc.perform(post("/api/teacher/activities/3/publish")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + teacherToken))
+                .andExpect(status().isOk());
         String token = login("miguel@school.edu.ph", "student123");
-        long quizId = 2L;
+        long quizId = 3L;
         List<Long> questionIds = jdbcTemplate.queryForList(
                 "SELECT id FROM question WHERE quizId = ? ORDER BY id", Long.class, quizId);
         assertThat(questionIds).isNotEmpty();

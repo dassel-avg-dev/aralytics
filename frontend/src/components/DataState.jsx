@@ -2,9 +2,11 @@ import { API_BASE_URL, ApiError } from '../api/client'
 
 export function describeApiError(error) {
   if (!error) return null
-  const status = error instanceof ApiError ? error.status : 0
+  const isApi = error instanceof ApiError
+  const status = isApi ? error.status : 0
+  const detail = (error.problem && (error.problem.detail || error.problem.title)) || error.message || null
 
-  if (error.isOffline || status === 0) {
+  if (isApi && (error.isOffline || status === 0)) {
     return {
       icon: 'cloud_off',
       tone: 'error',
@@ -58,7 +60,7 @@ export function describeApiError(error) {
     icon: 'error',
     tone: 'error',
     title: 'Something went wrong',
-    message: error.message || 'The request could not be completed.',
+    message: detail || 'The request could not be completed.',
     detail: null,
   }
 }

@@ -75,7 +75,8 @@ public class PasswordResetService {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override
                 public void afterCommit() {
-                    sendEmail(recipient, name, rawToken);
+                    // shortcut: fire-and-forget send so slow SMTP never blocks the HTTP response; add durable outbox/retry before production scale.
+                    Thread.ofVirtual().start(() -> sendEmail(recipient, name, rawToken));
                 }
             });
         });

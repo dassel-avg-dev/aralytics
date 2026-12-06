@@ -16,7 +16,7 @@ const KEY_PLACEHOLDERS = IS_PROD
   : { school: 'e.g. STJUDE-MNL-2025', student: 'KEY-8821-PY', educator: 'FAC-2025-DEPED' }
 
 const INPUT_CLASS =
-  'w-full pl-11 pr-4 py-3.5 bg-surface-container-low text-on-surface border border-outline-variant/50 font-body-lg text-[15px] rounded-xl placeholder:text-outline/70 focus:bg-surface-container-lowest focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all'
+  'w-full pl-4 pr-4 py-3.5 bg-surface-container-low text-on-surface border border-outline-variant/50 font-body-lg text-[15px] rounded-xl placeholder:text-outline/70 focus:bg-surface-container-lowest focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all'
 
 export default function AccountActivationScreen() {
   const navigate = useNavigate()
@@ -263,7 +263,7 @@ export default function AccountActivationScreen() {
                         }}
                         type="button"
                       >
-                        {isStudent ? 'Fill Demo Code' : 'Fill Demo Key'}
+                        Fill Demo Code
                       </button>
                     </div>
                   )}
@@ -278,7 +278,6 @@ export default function AccountActivationScreen() {
                       )}
                     </div>
                     <div className="relative flex items-center">
-                      <span className="material-symbols-outlined absolute left-3.5 text-outline text-[22px] pointer-events-none">domain</span>
                       <input
                         autoComplete="organization"
                         className={`${INPUT_CLASS} uppercase tracking-wider`}
@@ -306,7 +305,7 @@ export default function AccountActivationScreen() {
                         <span className="material-symbols-outlined absolute left-3.5 text-outline text-[22px] pointer-events-none">key</span>
                         <input
                           autoComplete="off"
-                          className={`${INPUT_CLASS} uppercase tracking-wider`}
+                          className={`${INPUT_CLASS} pl-11 uppercase tracking-wider`}
                           id="access-key"
                           onChange={(e) => setAccessKey(e.target.value)}
                           placeholder={KEY_PLACEHOLDERS.educator}
@@ -332,10 +331,7 @@ export default function AccountActivationScreen() {
                         <span>Verifying Institutional Key...</span>
                       </>
                     ) : (
-                      <>
-                        <span className="material-symbols-outlined text-[22px]">verified_user</span>
-                        <span>Verify Key &amp; Continue</span>
-                      </>
+                      <span>Verify Key &amp; Continue</span>
                     )}
                   </Button>
                 </form>
@@ -398,7 +394,6 @@ export default function AccountActivationScreen() {
                         Full Name
                       </label>
                       <div className="relative flex items-center">
-                        <span className="material-symbols-outlined absolute left-3.5 text-outline text-[22px] pointer-events-none">badge</span>
                         <input
                           autoComplete="name"
                           className={INPUT_CLASS}
@@ -416,7 +411,6 @@ export default function AccountActivationScreen() {
                         Email Address
                       </label>
                       <div className="relative flex items-center">
-                        <span className="material-symbols-outlined absolute left-3.5 text-outline text-[22px] pointer-events-none">mail</span>
                         <input
                           autoComplete="email"
                           className={INPUT_CLASS}
@@ -437,7 +431,6 @@ export default function AccountActivationScreen() {
                         Set Your Password
                       </label>
                       <div className="relative flex items-center">
-                        <span className="material-symbols-outlined absolute left-3.5 text-outline text-[22px] pointer-events-none">lock</span>
                         <input
                           autoComplete="new-password"
                           className={`${INPUT_CLASS} pr-12`}
@@ -465,7 +458,6 @@ export default function AccountActivationScreen() {
                         Confirm Password
                       </label>
                       <div className="relative flex items-center">
-                        <span className="material-symbols-outlined absolute left-3.5 text-outline text-[22px] pointer-events-none">lock_reset</span>
                         <input
                           autoComplete="new-password"
                           className={`${INPUT_CLASS} pr-12`}
@@ -583,9 +575,6 @@ export default function AccountActivationScreen() {
 
               <div className="mt-6 p-3.5 bg-surface-container rounded-xl flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-lg bg-status-ok-tint text-secondary flex items-center justify-center shrink-0">
-                    <span className="material-symbols-outlined text-[20px]">corporate_fare</span>
-                  </div>
                   <div className="flex flex-col min-w-0">
                     <span className="font-label-lg text-body-md text-on-surface font-semibold">
                       Representing a School or Division?
@@ -601,7 +590,6 @@ export default function AccountActivationScreen() {
                   to="/#pilot-signup"
                 >
                   <span>Inquire</span>
-                  <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
                 </Link>
               </div>
 
@@ -610,17 +598,8 @@ export default function AccountActivationScreen() {
                   Already activated your profile?{' '}
                   <Link className="text-primary font-semibold hover:underline inline-flex items-center gap-0.5 ml-1" data-path="login" to="/login">
                     <span>Sign in</span>
-                    <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
                   </Link>
                 </div>
-                <Link
-                  className="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors inline-flex items-center gap-1 font-medium min-h-[44px]"
-                  data-path="activation-assistance"
-                  to="/#pilot-signup"
-                >
-                  <span className="material-symbols-outlined text-[18px]">contact_support</span>
-                  <span>Lost Registration Key?</span>
-                </Link>
               </div>
             </Card>
           </div>
