@@ -110,18 +110,23 @@ export default function ClassReportsLearningAnalytics() {
           {classes.length > 0 && (
             <Card className="p-space-sm flex flex-wrap items-center gap-space-xs" variant="elevated">
               <span className="material-symbols-outlined text-secondary text-[18px] ml-1">group</span>
-              <select
-                aria-label="Class Selector"
-                className="min-h-[44px] bg-surface-container-low text-on-surface font-label-md text-label-md px-3 py-2 rounded-xl border border-outline-variant/60 focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
-                value={classId}
-                onChange={(event) => setClassId(event.target.value)}
-              >
-                {classes.map((item) => (
-                  <option key={item.id} value={String(item.id)}>
-                    {item.name}
-                  </option>
-                ))}
-              </select>
+              <div className="relative">
+                <select
+                  aria-label="Class Selector"
+                  className="appearance-none min-h-[44px] bg-white text-on-surface font-label-md text-label-md pl-4 pr-10 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
+                  value={classId}
+                  onChange={(event) => setClassId(event.target.value)}
+                >
+                  {classes.map((item) => (
+                    <option key={item.id} value={String(item.id)}>
+                      {item.name}
+                    </option>
+                  ))}
+                </select>
+                <span aria-hidden="true" className="material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[20px] text-on-surface-variant">
+                  expand_more
+                </span>
+              </div>
             </Card>
           )}
         </div>

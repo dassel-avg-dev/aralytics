@@ -79,10 +79,11 @@ public class DiagnosticService {
         try {
             return transactionTemplate.execute(status -> persist(submissionId, result));
         } catch (DataIntegrityViolationException exception) {
-            // A concurrent worker won the unique-submission race: return its saved feedback.
+            // A concurrent worker saved feedback for this submission; any other constraint
+            // violation is a real failure, so rethrow it instead of faking a 404.
             return transactionTemplate.execute(status -> {
                 Feedback feedback = feedbackRepository.findBySubmissionId(submissionId)
-                        .orElseThrow(() -> new ResourceNotFoundException("Feedback not found."));
+                        .orElseThrow(() -> exception);
                 return dtoMapper.toFeedbackView(feedback,
                         feedbackConceptRepository.findAllByFeedback_Id(feedback.getId()),
                         progressRecordRepository.findAllByStudentIdOrderByConceptNameAsc(

@@ -24,7 +24,7 @@ const DEFAULT_CREDENTIALS = IS_PROD
     }
 
 const INPUT_CLASS =
-  'w-full bg-surface-container-low text-on-surface placeholder:text-outline/70 border border-outline-variant/50 pl-10 pr-4 py-2.5 sm:py-3 rounded-xl font-body-lg text-[14.5px] transition-all focus:bg-surface-container-lowest focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
+  'w-full bg-surface-container-low text-on-surface placeholder:text-outline/70 border border-outline-variant/50 pl-4 pr-4 py-2.5 sm:py-3 rounded-xl font-body-lg text-[14.5px] transition-all focus:bg-surface-container-lowest focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
 
 export default function LoginScreen() {
   const navigate = useNavigate()
@@ -205,9 +205,6 @@ export default function LoginScreen() {
                     </Badge>
                   </label>
                   <div className="relative flex items-center">
-                    <span className="material-symbols-outlined text-outline absolute left-3.5 pointer-events-none text-[20px]">
-                      badge
-                    </span>
                     <input
                       autoComplete="username"
                       className={INPUT_CLASS}
@@ -242,9 +239,6 @@ export default function LoginScreen() {
                     </Link>
                   </div>
                   <div className="relative flex items-center">
-                    <span className="material-symbols-outlined text-outline absolute left-3.5 pointer-events-none text-[20px]">
-                      lock
-                    </span>
                     <input
                       autoComplete="current-password"
                       className={`${INPUT_CLASS} pr-12`}
@@ -307,10 +301,7 @@ export default function LoginScreen() {
                     </>
                   )}
                   {authState === 'idle' && (
-                    <>
-                      <span>Sign In to Aralytics</span>
-                      <span className="material-symbols-outlined text-[20px]">arrow_forward</span>
-                    </>
+                    <span>Sign In to Aralytics</span>
                   )}
                 </Button>
               </form>
@@ -336,7 +327,6 @@ export default function LoginScreen() {
                     to="/register"
                   >
                     <span>Activate issued account / key</span>
-                    <span className="material-symbols-outlined text-[16px]">arrow_right_alt</span>
                   </Link>
                 </div>
               </div>

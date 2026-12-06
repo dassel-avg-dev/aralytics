@@ -323,16 +323,13 @@ export default function StudentsMasteryRoster() {
           {/* Action Buttons */}
           <div className="flex flex-wrap items-center gap-space-sm">
             <Button onClick={handleExportCsv} title="Download spreadsheet of student records" variant="secondary">
-              <span className="material-symbols-outlined text-[18px] text-on-surface-variant">download</span>
               <span>Export Masterlist (CSV)</span>
             </Button>
             <Button onClick={() => setBatchNudgeOpen(true)} title="Broadcast nudge to filtered group" variant="secondary">
-              <span className="material-symbols-outlined text-[18px] text-primary">forward_to_inbox</span>
               <span>Batch Nudge / Message</span>
             </Button>
             <Button disabled={inviting} onClick={handleInvite} title="Show class code for students to join" variant="primary">
-              <span className="material-symbols-outlined text-[18px]">{inviting ? 'progress_activity' : 'person_add'}</span>
-              <span>{inviting ? 'Generating Access Key…' : '+ Add Student'}</span>
+              <span>{inviting ? 'Generating Access Key.' : '+ Add Student'}</span>
             </Button>
           </div>
         </div>
@@ -364,7 +361,6 @@ export default function StudentsMasteryRoster() {
                 <span className="font-label-md text-label-md text-on-surface-variant">students</span>
               </div>
               <div className="flex items-center gap-1 font-body-sm text-body-sm text-status-ok font-medium">
-                <span className="material-symbols-outlined text-[16px]">trending_up</span>
                 <span className="tabular-nums">{counts.all ? Math.round((counts.high / counts.all) * 100) : 0}% of class · ≥85% mastery</span>
               </div>
             </div>
@@ -389,7 +385,6 @@ export default function StudentsMasteryRoster() {
                 <span className="font-label-md text-label-md text-on-surface-variant">students</span>
               </div>
               <div className="flex items-center gap-1 font-body-sm text-body-sm text-warn font-medium">
-                <span className="material-symbols-outlined text-[16px]">info</span>
                 <span className="tabular-nums">{counts.all ? Math.round((counts.practice / counts.all) * 100) : 0}% of class · Approaching the {threshold}% threshold</span>
               </div>
             </div>
@@ -414,7 +409,6 @@ export default function StudentsMasteryRoster() {
                 <span className="font-label-md text-label-md text-on-surface-variant">students</span>
               </div>
               <div className="flex items-center gap-1 font-body-sm text-body-sm text-error font-medium">
-                <span className="material-symbols-outlined text-[16px]">priority_high</span>
                 <span className="tabular-nums">{counts.all ? Math.round((counts.struggling / counts.all) * 100) : 0}% of class · Below {threshold}% threshold</span>
               </div>
             </div>
@@ -437,8 +431,7 @@ export default function StudentsMasteryRoster() {
             <Card className="p-space-md flex flex-col gap-space-md" variant="elevated">
               <div className="flex flex-col md:flex-row gap-space-sm items-center justify-between">
                 <div className="relative w-full md:max-w-md">
-                  <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span>
-                  <input aria-label="Filter students by name, email, or topic" className="min-h-[44px] w-full bg-surface-container-low text-on-surface placeholder:text-on-surface-variant font-body-sm text-body-sm pl-10 pr-4 py-2.5 rounded-xl border border-outline-variant/60 focus:outline-none focus:ring-2 focus:ring-primary transition-all" placeholder="Filter by student name, email, or topic..." type="text" value={query} onChange={(e) => setQuery(e.target.value)} />
+                  <input aria-label="Filter students by name, email, or topic" className="min-h-[44px] w-full bg-surface-container-low text-on-surface placeholder:text-on-surface-variant font-body-sm text-body-sm pl-4 pr-4 py-2.5 rounded-xl border border-outline-variant/60 focus:outline-none focus:ring-2 focus:ring-primary transition-all" placeholder="Filter by student name, email, or topic..." type="text" value={query} onChange={(e) => setQuery(e.target.value)} />
                 </div>
                 {/* Subject selector dropdown */}
                 <div className="w-full md:w-auto flex items-center gap-space-xs self-stretch md:self-auto">
@@ -455,15 +448,12 @@ export default function StudentsMasteryRoster() {
               <div className="flex items-center gap-2 overflow-x-auto pb-1 text-label-sm font-label-sm" role="group" aria-label="Filter roster by mastery status">
                 <button aria-pressed={activeFilter === 'all'} className={activeFilter === 'all' ? pillActive : pillIdle} onClick={() => setActiveFilter('all')} type="button">All ({counts.all})</button>
                 <button aria-pressed={activeFilter === 'high'} className={activeFilter === 'high' ? pillActive : pillIdle} onClick={() => setActiveFilter('high')} type="button">
-                  <span className="w-2 h-2 rounded-full bg-status-ok"></span>
                   High Mastery ({counts.high})
                 </button>
                 <button aria-pressed={activeFilter === 'practice'} className={activeFilter === 'practice' ? pillActive : pillIdle} onClick={() => setActiveFilter('practice')} type="button">
-                  <span className="w-2 h-2 rounded-full bg-accent-yellow"></span>
                   Needs Practice ({counts.practice})
                 </button>
                 <button aria-pressed={activeFilter === 'struggling'} className={activeFilter === 'struggling' ? pillActive : pillIdle} onClick={() => setActiveFilter('struggling')} type="button">
-                  <span className="w-2 h-2 rounded-full bg-error"></span>
                   Struggling ({counts.struggling})
                 </button>
               </div>
@@ -503,7 +493,6 @@ export default function StudentsMasteryRoster() {
                                   name={student.fullName}
                                   size="md"
                                 />
-                                <span className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full ${meta.dot} ring-2 ring-surface-container-lowest`} />
                               </div>
                               <div className="flex flex-col min-w-0">
                                 <span className={`font-label-lg text-label-lg truncate ${isSelected ? 'text-primary font-bold' : 'text-on-surface font-semibold'}`}>{student.fullName}</span>
@@ -544,7 +533,6 @@ export default function StudentsMasteryRoster() {
                           </td>
                           <td className="py-3.5 px-3 max-w-[210px]">
                             <div className="flex items-start gap-1.5">
-                              <span className="material-symbols-outlined text-[16px] text-primary shrink-0 mt-0.5" style={iconFill}>auto_awesome</span>
                               <p className="text-xs text-on-surface-variant line-clamp-2 leading-relaxed">
                                 {student.weakest.length ? (
                                   <>
@@ -565,9 +553,6 @@ export default function StudentsMasteryRoster() {
                             <div className="flex items-center justify-end gap-1">
                               <button aria-label={`Assign remedial practice to ${student.fullName}`} className={`${rowActionBtn} text-primary`} onClick={(event) => { event.stopPropagation(); notify('Remedial assignment is not available in this version.') }} title="Assign Remedial Practice" type="button">
                                 <span className="material-symbols-outlined text-[18px]">assignment_turned_in</span>
-                              </button>
-                              <button aria-label={`Send coding hint to ${student.fullName}`} className={`${rowActionBtn} text-on-surface-variant`} onClick={(event) => { event.stopPropagation(); notify('Direct messaging is not available in this version.') }} title="Send Coding Hint" type="button">
-                                <span className="material-symbols-outlined text-[18px]">send</span>
                               </button>
                               <button aria-label={`View details for ${student.fullName}`} className={`${rowActionBtn} text-on-surface-variant`} onClick={(event) => { event.stopPropagation(); setSelectedId(student.studentId) }} title="View student details" type="button">
                                 <span className="material-symbols-outlined text-[18px]">visibility</span>
@@ -671,16 +656,13 @@ export default function StudentsMasteryRoster() {
                 {/* Direct Teacher Action Callout */}
                 <div className="flex flex-col gap-2">
                   <Button className="w-full" onClick={() => notify('Remedial quiz assignment is not available in this version.')} variant="accent">
-                    <span className="material-symbols-outlined text-[18px]">code</span>
                     <span>Assign Remedial Coding Quiz</span>
                   </Button>
                   <div className="grid grid-cols-2 gap-2">
                     <Button onClick={() => notify('Student chat is not available in this version.')} variant="secondary">
-                      <span className="material-symbols-outlined text-[16px] text-primary">chat_bubble_outline</span>
                       <span>Student Chat</span>
                     </Button>
                     <Button onClick={() => notify('The coding sandbox is not available in this version.')} variant="secondary">
-                      <span className="material-symbols-outlined text-[16px]">terminal</span>
                       <span>Open Sandbox</span>
                     </Button>
                   </div>
@@ -690,7 +672,6 @@ export default function StudentsMasteryRoster() {
                 <div className="flex flex-col gap-space-xs pt-space-xs">
                   <div className="flex items-center justify-between">
                     <label className="font-label-md text-label-md text-on-surface font-semibold flex items-center gap-1" htmlFor="teacherPrivateNote">
-                      <span className="material-symbols-outlined text-[16px] text-on-surface-variant">edit_note</span>
                       Teacher Log (Private)
                     </label>
                     <span className="text-[11px] text-on-surface-variant font-label-sm">Local only</span>
@@ -698,7 +679,6 @@ export default function StudentsMasteryRoster() {
                   <textarea className="w-full bg-surface-container-low text-on-surface placeholder:text-on-surface-variant font-body-sm text-body-sm p-3 rounded-xl border border-outline-variant/60 focus:outline-none focus:ring-2 focus:ring-primary transition-all resize-none" id="teacherPrivateNote" placeholder="Confidential observations on code trace capability, debug sessions..." rows={3} value={note} onChange={(e) => setNote(e.target.value)}></textarea>
                   <div className="flex items-center justify-between mt-1">
                     <span className="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
-                      <span className="material-symbols-outlined text-[14px]">sync_problem</span>
                       {savedLabel}
                     </span>
                     <Button onClick={() => { setSavedLabel('Saved locally — not synced'); notify('Private notes are not persisted by the 40% backend.') }} variant="primary">

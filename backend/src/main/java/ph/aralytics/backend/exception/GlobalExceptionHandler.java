@@ -42,8 +42,9 @@ public class GlobalExceptionHandler {
         for (FieldError fieldError : exception.getBindingResult().getFieldErrors()) {
             errors.putIfAbsent(fieldError.getField(), fieldError.getDefaultMessage());
         }
-        return response(HttpStatus.BAD_REQUEST, "Validation Failed",
-                "One or more request fields are invalid.", Map.of("errors", errors));
+        String detail = errors.isEmpty() ? "One or more request fields are invalid."
+                : String.valueOf(errors.values().iterator().next());
+        return response(HttpStatus.BAD_REQUEST, "Validation Failed", detail, Map.of("errors", errors));
     }
 
     @ExceptionHandler(ConstraintViolationException.class)

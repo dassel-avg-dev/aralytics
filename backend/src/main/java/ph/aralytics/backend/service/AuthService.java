@@ -218,6 +218,7 @@ public class AuthService {
                 .or(() -> userRepository.findByUsername(identifier))
                 .orElseThrow(() -> new InvalidCredentialsException("Invalid email/username or password."));
         if (user.getStatus() == UserStatus.PENDING) {
+            authRateLimiter.recordFailure(request.identifier());
             throw new InvalidCredentialsException("Invalid email/username or password.");
         }
         user.setLastLogin(OffsetDateTime.now(ZoneOffset.UTC));
@@ -253,7 +254,7 @@ public class AuthService {
     }
 
     @Transactional
-    public void changePassword(Long userId, AuthDtos.ProfileUpdateRequest request) {
+    public AuthDtos.AuthResponse changePassword(Long userId, AuthDtos.ProfileUpdateRequest request) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found."));
         if (request.currentPassword() == null
@@ -267,6 +268,8 @@ public class AuthService {
         user.setPasswordHash(passwordEncoder.encode(newPassword));
         user.setTokenVersion(user.getTokenVersion() + 1);
         userRepository.save(user);
+        // Bumping tokenVersion invalidates the current JWT; return a fresh one so the session stays alive.
+        return authResponse(user);
     }
 
     @Transactional(readOnly = true)

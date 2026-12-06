@@ -1,5 +1,6 @@
 package ph.aralytics.backend.web.publicapi;
 
+import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 
@@ -18,6 +19,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import ph.aralytics.backend.domain.PilotInquiry;
 import ph.aralytics.backend.repository.PilotInquiryRepository;
+import ph.aralytics.backend.security.AuthRateLimiter;
 
 /**
  * Public (unauthenticated) surface. Pilot inquiries are persisted for the onboarding team.
@@ -28,15 +30,18 @@ import ph.aralytics.backend.repository.PilotInquiryRepository;
 public class PublicController {
 
     private final PilotInquiryRepository repository;
+    private final AuthRateLimiter rateLimiter;
 
-    public PublicController(PilotInquiryRepository repository) {
+    public PublicController(PilotInquiryRepository repository, AuthRateLimiter rateLimiter) {
         this.repository = repository;
+        this.rateLimiter = rateLimiter;
     }
 
     @PostMapping("/pilot-inquiry")
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Record a pilot enquiry from the landing page")
     public void pilotInquiry(@Valid @RequestBody PilotInquiryRequest request) {
+        rateLimiter.enforce("pilot-inquiry", 3, Duration.ofHours(1), "Too many inquiries. Please try again later.");
         PilotInquiry inquiry = new PilotInquiry();
         inquiry.setSchoolName(trimToNull(request.schoolName()));
         inquiry.setContactName(trimToNull(request.contactName()));

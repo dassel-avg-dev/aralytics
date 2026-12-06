@@ -166,11 +166,12 @@ public class QuizService {
             return List.of();
         }
 
-        List<Quiz> quizzes = quizRepository.findByClazzIdInAndStatusOrderByIdDesc(classIds, QuizStatus.PUBLISHED);
+        List<Quiz> quizzes = quizRepository.findWithQuestionsByClazzIdInAndStatus(classIds, QuizStatus.PUBLISHED);
         if (quizzes.isEmpty()) {
             return List.of();
         }
         List<Long> quizIds = quizzes.stream().map(Quiz::getId).toList();
+        quizRepository.findQuestionsWithConceptsByQuizIdIn(quizIds);
         Map<Long, Submission> submissions = submissionRepository.findByStudentIdAndQuizIdIn(studentId, quizIds)
                 .stream()
                 .sorted(java.util.Comparator.comparing(Submission::getSubmittedAt,
@@ -293,7 +294,7 @@ public class QuizService {
     }
 
     private Quiz loadAccessiblePublishedQuiz(Long studentId, Long quizId) {
-        Quiz quiz = quizRepository.findById(quizId)
+        Quiz quiz = quizRepository.findWithQuestionsById(quizId)
                 .orElseThrow(() -> new ResourceNotFoundException("Activity not found."));
         if (quiz.getStatus() != QuizStatus.PUBLISHED) {
             throw new ResourceNotFoundException("Activity not found.");
@@ -301,6 +302,7 @@ public class QuizService {
         if (!enrollmentRepository.existsByStudentIdAndClazzId(studentId, quiz.getClazz().getId())) {
             throw new ForbiddenOperationException("You are not enrolled in this activity's class.");
         }
+        quizRepository.findQuestionsWithConceptsByQuizIdIn(List.of(quizId));
         return quiz;
     }
 

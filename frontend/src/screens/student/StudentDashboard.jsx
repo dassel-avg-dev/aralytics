@@ -39,16 +39,6 @@ function masteryMeta(pct) {
   return { pill: 'Needs Nudge', tone: 'nudge', bar: 'bg-accent-yellow', text: 'text-warn' }
 }
 
-function conceptIcon(concept) {
-  const key = (concept || '').toLowerCase()
-  if (/loop|iterat/.test(key)) return 'sync'
-  if (/list|dict|data structure|array/.test(key)) return 'dataset'
-  if (/condition|branch|boolean|logic/.test(key)) return 'alt_route'
-  if (/function|scope|class|oop/.test(key)) return 'code'
-  if (/syntax|debug|error|variable/.test(key)) return 'bug_report'
-  return 'school'
-}
-
 function conceptCategory(concept) {
   const key = (concept || '').toLowerCase()
   if (/loop|condition|branch|logic/.test(key)) return 'Algorithms'
@@ -153,21 +143,23 @@ export default function StudentDashboard() {
             </div>
             <div className="flex flex-wrap items-center gap-2.5">
               {myClasses.length > 0 && (
-                <select
-                  className="bg-surface-container-lowest border border-outline-variant/60 rounded-xl px-3.5 py-2 font-label-md text-label-md text-on-surface font-semibold focus:outline-none focus:ring-2 focus:ring-primary/20"
-                  onChange={(e) => setSelectedClassId(e.target.value)}
-                  value={selectedClassId}
-                >
-                  <option value="all">All Classes</option>
-                  {myClasses.map((c) => (
-                    <option key={c.id} value={String(c.id)}>{c.name}</option>
-                  ))}
-                </select>
+                <div className="relative">
+                  <select
+                    className="appearance-none bg-white border border-gray-200 rounded-lg pl-4 pr-10 py-2 min-h-[44px] font-label-md text-label-md text-on-surface font-semibold focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer"
+                    onChange={(e) => setSelectedClassId(e.target.value)}
+                    value={selectedClassId}
+                  >
+                    <option value="all">All Classes</option>
+                    {myClasses.map((c) => (
+                      <option key={c.id} value={String(c.id)}>{c.name}</option>
+                    ))}
+                  </select>
+                  <span aria-hidden="true" className="material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[20px] text-on-surface-variant">
+                    expand_more
+                  </span>
+                </div>
               )}
               <div className="inline-flex items-center gap-2 bg-surface-container-lowest border border-outline-variant/60 px-3.5 py-2 rounded-xl min-h-[44px]">
-                <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-primary">
-                  assignment_turned_in
-                </span>
                 <span className="font-label-md text-label-md text-on-surface font-semibold tabular-nums">
                   {completedCount}/{assignedCount} Completed
                 </span>
@@ -181,7 +173,6 @@ export default function StudentDashboard() {
                 </span>
               </div>
               <Button size="md" onClick={() => { setJoinError(null); setJoinOpen(true) }} variant="secondary">
-                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">group_add</span>
                 <span>Join New Class</span>
               </Button>
               <Button
@@ -220,11 +211,6 @@ export default function StudentDashboard() {
                       <h2 className="font-headline-md text-headline-md text-on-surface font-extrabold tracking-tight">
                         {priorityActivity.title}
                       </h2>
-                      <div className="w-11 h-11 rounded-xl bg-surface-container text-primary flex items-center justify-center shrink-0">
-                        <span aria-hidden="true" className="material-symbols-outlined text-[24px]">
-                          data_object
-                        </span>
-                      </div>
                     </div>
                     <p className="font-body-md text-body-md text-on-surface-variant mt-2 leading-relaxed max-w-2xl">
                       {priorityActivity.description ||
@@ -232,25 +218,16 @@ export default function StudentDashboard() {
                     </p>
                     <div className="flex flex-wrap items-center gap-6 my-5 pt-1">
                       <div className="flex items-center gap-2 text-on-surface">
-                        <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-on-surface-variant">
-                          quiz
-                        </span>
                         <span className="font-body-sm text-body-sm font-medium tabular-nums">
                           {priorityActivity.questionCount} Questions
                         </span>
                       </div>
                       <div className="flex items-center gap-2 text-on-surface">
-                        <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-on-surface-variant">
-                          schedule
-                        </span>
                         <span className="font-body-sm text-body-sm font-medium tabular-nums">
                           ~{Math.max(5, priorityActivity.questionCount * 2)} Minutes
                         </span>
                       </div>
                       <div className="flex items-center gap-2 text-on-surface">
-                        <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-on-surface-variant">
-                          target
-                        </span>
                         <span className="font-body-sm text-body-sm font-medium tabular-nums">
                           {priorityActivity.score != null
                             ? `${Math.round(Number(priorityActivity.score))}% scored`
@@ -277,14 +254,8 @@ export default function StudentDashboard() {
                   variant="primary"
                 >
                   <span>{priorityActivity ? 'Start Quiz Now' : 'View Activities'}</span>
-                  <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
-                    arrow_forward
-                  </span>
                 </Button>
                 <Button size="md" to="/student/activities" variant="secondary">
-                  <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
-                    info
-                  </span>
                   <span>Preview Details</span>
                 </Button>
               </div>
@@ -332,9 +303,6 @@ export default function StudentDashboard() {
                     </span>
                   </div>
                   <div className="p-2.5 rounded-xl bg-surface-container flex items-center gap-2">
-                    <span aria-hidden="true" className="material-symbols-outlined text-warn text-[16px]">
-                      lightbulb
-                    </span>
                     <span className="font-body-sm text-body-sm text-on-surface">
                       {weakestConcept ? `Focus next: ${weakestConcept.concept}` : 'Take a quiz to reveal focus areas'}
                     </span>
@@ -389,8 +357,6 @@ export default function StudentDashboard() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               {conceptMastery.slice(0, 4).map((concept) => {
                 const meta = masteryMeta(concept.pct)
-                const iconColor =
-                  concept.pct >= 85 ? 'text-secondary' : concept.pct >= 70 ? 'text-primary' : 'text-warn'
                 return (
                   <Card
                     key={concept.conceptId ?? concept.concept}
@@ -399,11 +365,6 @@ export default function StudentDashboard() {
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2 mb-3">
-                        <div className={`w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center ${iconColor}`}>
-                          <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
-                            {conceptIcon(concept.concept)}
-                          </span>
-                        </div>
                         <Badge tone={meta.tone}>{meta.pill}</Badge>
                       </div>
                       <span className="font-body-sm text-body-sm text-on-surface-variant">
@@ -457,11 +418,6 @@ export default function StudentDashboard() {
               <div>
                 <div className="flex items-center justify-between pb-4 border-b border-outline-variant/60 mb-4">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-xl bg-primary-fixed flex items-center justify-center text-primary">
-                      <span aria-hidden="true" className="material-symbols-outlined text-[20px]">
-                        calendar_month
-                      </span>
-                    </div>
                     <div>
                       <h3 className="font-headline-sm text-headline-sm text-on-surface font-extrabold">
                         Recent Activities
@@ -480,15 +436,6 @@ export default function StudentDashboard() {
                       className="p-4 rounded-2xl bg-surface-container-low hover:bg-surface-container transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                     >
                       <div className="flex items-start gap-3">
-                        <div
-                          className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${
-                            index === 0 ? 'bg-status-ok-tint text-secondary' : 'bg-primary-fixed text-primary'
-                          }`}
-                        >
-                          <span aria-hidden="true" className="material-symbols-outlined text-[20px]">
-                            {index === 0 ? 'terminal' : 'data_object'}
-                          </span>
-                        </div>
                         <div>
                           <div className="flex flex-wrap items-center gap-2">
                             <span
@@ -511,9 +458,6 @@ export default function StudentDashboard() {
                             {activity.title}
                           </h4>
                           <div className="flex items-center gap-2 text-on-surface-variant font-body-sm text-body-sm mt-1 tabular-nums">
-                            <span aria-hidden="true" className="material-symbols-outlined text-[14px]">
-                              schedule
-                            </span>
                             <span>Due {formatDue(activity.dueDate)}</span>
                             <span>•</span>
                             <span>{activity.questionCount} questions</span>
@@ -527,9 +471,6 @@ export default function StudentDashboard() {
                         variant="secondary"
                       >
                         <span>Start</span>
-                        <span aria-hidden="true" className="material-symbols-outlined text-[16px]">
-                          chevron_right
-                        </span>
                       </Button>
                     </div>
                   ))}
@@ -557,9 +498,6 @@ export default function StudentDashboard() {
               <div>
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-2">
-                    <span aria-hidden="true" className="material-symbols-outlined text-primary text-[20px]">
-                      emoji_events
-                    </span>
                     <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold">
                       Milestones
                     </h3>

@@ -339,7 +339,6 @@ export default function TeacherDashboard() {
               onClick={() => runExport('csv')}
               variant="secondary"
             >
-              <span className="material-symbols-outlined text-[18px]">download</span>
               <span>{exporting === 'csv' ? 'Exporting…' : 'Export Lab CSV'}</span>
             </Button>
             <Button
@@ -347,14 +346,12 @@ export default function TeacherDashboard() {
               onClick={() => runExport('pdf')}
               variant="secondary"
             >
-              <span className="material-symbols-outlined text-[18px]">picture_as_pdf</span>
               <span>{exporting === 'pdf' ? 'Exporting…' : 'Export PDF'}</span>
             </Button>
             <Button
               onClick={() => showToast(`Generating AI code diagnostics for ${classLabel}.`)}
               variant="primary"
             >
-              <span className="material-symbols-outlined text-[18px]">auto_awesome</span>
               <span>Run AI Code Diagnostics</span>
             </Button>
           </div>
@@ -377,16 +374,13 @@ export default function TeacherDashboard() {
           <Card className="p-space-md flex flex-col justify-between hover:shadow-sm transition-shadow" variant="elevated">
             <div className="flex items-center justify-between mb-space-xs">
               <span className="font-label-md text-label-md text-on-surface-variant">Cohort Test Pass Rate</span>
-              <div className="w-7 h-7 rounded-full bg-surface-container-low flex items-center justify-center text-primary">
-                <span className="material-symbols-outlined text-[16px]">terminal</span>
-              </div>
             </div>
             <div className="flex items-baseline gap-space-xs mb-space-xs">
               <span className="font-metric-number text-metric-number text-on-surface tracking-tight tabular-nums">{formatMetric(dashboard.data?.classAverage)}</span>
             </div>
             <div className="flex items-center gap-1.5 text-body-sm">
               <span className="inline-flex items-center font-label-sm text-status-ok font-semibold">
-                <span className="material-symbols-outlined text-[14px] mr-0.5">groups</span>{studentCount}
+                {studentCount}
               </span>
               <span className="text-on-surface-variant font-body-sm">learners in this cohort</span>
             </div>
@@ -395,9 +389,6 @@ export default function TeacherDashboard() {
           <Card className="p-space-md flex flex-col justify-between hover:shadow-sm transition-shadow" variant="elevated">
             <div className="flex items-center justify-between mb-space-xs">
               <span className="font-label-md text-label-md text-on-surface-variant">Lab Submissions</span>
-              <div className="w-7 h-7 rounded-full bg-surface-container-low flex items-center justify-center text-secondary">
-                <span className="material-symbols-outlined text-[16px]">code</span>
-              </div>
             </div>
             <div className="flex items-baseline gap-space-xs mb-space-xs">
               <span className="font-metric-number text-metric-number text-on-surface tracking-tight tabular-nums">{formatMetric(dashboard.data?.completionRate)}</span>
@@ -405,7 +396,7 @@ export default function TeacherDashboard() {
             </div>
             <div className="flex items-center gap-1.5 text-body-sm">
               <span className="inline-flex items-center font-label-sm text-status-ok font-semibold">
-                <span className="material-symbols-outlined text-[14px] mr-0.5">check_circle</span>Submitted
+                Submitted
               </span>
               <span className="text-on-surface-variant font-body-sm truncate">published activity completion</span>
             </div>
@@ -414,9 +405,6 @@ export default function TeacherDashboard() {
           <Card className="p-space-md flex flex-col justify-between hover:shadow-sm transition-shadow" variant="elevated">
             <div className="flex items-center justify-between mb-space-xs">
               <span className="font-label-md text-label-md text-on-surface-variant">Flagged for Intervention</span>
-              <div className="w-7 h-7 rounded-full bg-surface-container-low flex items-center justify-center text-error">
-                <span className="material-symbols-outlined text-[16px]">bug_report</span>
-              </div>
             </div>
             <div className="flex items-baseline gap-space-xs mb-space-xs">
               <span className="font-metric-number text-metric-number text-error tracking-tight tabular-nums">{belowThresholdCount}</span>
@@ -425,7 +413,7 @@ export default function TeacherDashboard() {
             <div className="flex items-center justify-between text-body-sm">
               <span className="text-on-surface-variant">Scored &lt;{threshold}% threshold</span>
               <a className="font-label-sm text-label-sm text-primary font-semibold hover:underline inline-flex items-center gap-0.5" href="#needs-attention-section">
-                Review Bugs <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+                Review Bugs
               </a>
             </div>
           </Card>
@@ -433,9 +421,6 @@ export default function TeacherDashboard() {
           <Card className="p-space-md flex flex-col justify-between hover:shadow-sm transition-shadow" variant="elevated">
             <div className="flex items-center justify-between mb-space-xs">
               <span className="font-label-md text-label-md text-on-surface-variant">Cohort Learners</span>
-              <div className="w-7 h-7 rounded-full bg-surface-container-low flex items-center justify-center text-warn">
-                <span className="material-symbols-outlined text-[16px]">timer</span>
-              </div>
             </div>
             <div className="flex items-baseline gap-space-xs mb-space-xs">
               <span className="font-metric-number text-metric-number text-on-surface tracking-tight tabular-nums">{studentCount}</span>
@@ -524,7 +509,6 @@ export default function TeacherDashboard() {
             </div>
             {/* Quick AI Diagnostic Highlight */}
             <div className="mt-space-md p-3 rounded-xl bg-primary-fixed/30 flex items-start gap-2">
-              <span className="material-symbols-outlined text-primary text-[18px] shrink-0 mt-0.5">lightbulb</span>
               <p className="font-body-sm text-body-sm text-on-surface">
                 <span className="font-bold text-primary">AI Code Insight:</span> Off-by-one errors in nested <code className="bg-primary-fixed/50 px-1 py-0.5 rounded text-xs">range(len(...))</code> and variable shadowing were the common root causes for 3 of the 4 flagged students.
               </p>
@@ -561,9 +545,6 @@ export default function TeacherDashboard() {
                   <div key={topic.name}>
                     <div className="flex items-center justify-between mb-1.5">
                       <div className="flex items-center gap-2">
-                        <span className={`w-6 h-6 rounded-lg bg-surface-container flex items-center justify-center ${topic.iconColor}`}>
-                          <span className="material-symbols-outlined text-[16px]">{topic.icon}</span>
-                        </span>
                         <span className="font-label-md text-label-md text-on-surface">{topic.name}</span>
                       </div>
                       <span className={`font-label-md text-label-md ${topic.pctColor} font-bold tabular-nums`}>{topic.pct}%</span>
@@ -583,7 +564,7 @@ export default function TeacherDashboard() {
             <div className="mt-space-lg pt-space-sm flex items-center justify-between bg-surface-container-low p-3 rounded-xl">
               <span className="font-body-sm text-body-sm text-on-surface-variant">Recommended practice assignment:</span>
               <button className="inline-flex items-center gap-1 font-label-sm text-label-sm text-primary font-bold hover:underline" type="button">
-                <span className="material-symbols-outlined text-[16px]">add_circle</span> Assign 15m Loop &amp; Indexing Drill
+                Assign 15m Loop &amp; Indexing Drill
               </button>
             </div>
           </Card>
@@ -603,10 +584,9 @@ export default function TeacherDashboard() {
             <div className="flex flex-wrap items-center gap-space-xs">
               {/* Search bar inside table header */}
               <div className="relative min-w-[220px]">
-                <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
                 <input
                   aria-label="Filter students by name"
-                  className="min-h-[44px] w-full bg-surface-container-low text-on-surface placeholder:text-on-surface-variant font-body-sm text-body-sm pl-9 pr-3 py-1.5 rounded-xl border border-outline-variant/60 focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="min-h-[44px] w-full bg-surface-container-low text-on-surface placeholder:text-on-surface-variant font-body-sm text-body-sm pl-4 pr-3 py-1.5 rounded-xl border border-outline-variant/60 focus:outline-none focus:ring-2 focus:ring-primary"
                   onChange={(e) => setStudentSearch(e.target.value)}
                   placeholder="Filter by student name..."
                   type="text"
@@ -633,7 +613,7 @@ export default function TeacherDashboard() {
                 size="sm"
                 variant="secondary"
               >
-                <span className="material-symbols-outlined text-[16px]">file_download</span> Export
+                Export
               </Button>
             </div>
           </div>
@@ -681,15 +661,6 @@ export default function TeacherDashboard() {
                     <td className="py-3.5 px-3 text-on-surface-variant font-label-sm text-label-sm tabular-nums">{s.lastActive}</td>
                     <td className="py-3.5 px-4 text-right">
                       <div className="inline-flex items-center gap-1">
-                        <button
-                          aria-label={`${s.mailTitle} to ${s.name}`}
-                          className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors"
-                          onClick={() => sendCodeHint(s.name)}
-                          title={s.mailTitle}
-                          type="button"
-                        >
-                          <span className="material-symbols-outlined text-[18px]">mail</span>
-                        </button>
                         <button
                           className="min-h-[44px] px-3 py-1 rounded-lg text-primary hover:bg-surface-container font-label-sm text-label-sm font-semibold transition-colors"
                           onClick={() => openStudentModal(s)}
@@ -795,8 +766,7 @@ export default function TeacherDashboard() {
             {/* AI Feedback Summary */}
             <div className="p-space-md rounded-xl bg-primary-fixed/25 flex flex-col gap-2">
               <div className="flex items-center gap-1.5 text-primary">
-                <span className="material-symbols-outlined text-[18px]">auto_awesome</span>
-                <span className="font-label-md text-label-md font-bold">Aralytics AI Diagnostic</span>
+                  <span className="font-label-md text-label-md font-bold">Aralytics AI Diagnostic</span>
               </div>
               <p className="font-body-sm text-body-sm text-on-surface leading-relaxed">
                 {`"${modalStudent.observation}"`}

@@ -1,8 +1,6 @@
 // Central API client for the Aralytics Spring Boot backend.
-// The base URL can be overridden at build time with VITE_API_BASE_URL.
-const DEFAULT_BASE_URL = 'http://localhost:8080'
-
-export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || DEFAULT_BASE_URL).replace(/\/+$/, '')
+const API_BASE_URL = 'http://localhost:8080';
+export { API_BASE_URL };
 
 const SESSION_KEY = 'aralytics.auth'
 const DEFAULT_TIMEOUT_MS = 15000
@@ -181,6 +179,7 @@ export async function apiRequest(
       body: body !== undefined ? JSON.stringify(body) : undefined,
     })
   } catch (error) {
+    console.error("FETCH ERROR:", error)
     const timedOut = error?.name === 'AbortError'
     throw offlineError(error, timedOut)
   } finally {
@@ -188,7 +187,7 @@ export async function apiRequest(
   }
 
   const text = await response.text()
-  const payload = parseBody(text)
+  const payload = response.status === 204 || !text ? null : parseBody(text)
 
   if (!response.ok) {
     if (response.status === 401 && redirectOnUnauthorized) {
@@ -314,8 +313,11 @@ export const api = {
       if (session && me?.user) saveSession({ ...session, ...me })
       return me
     },
-    changePassword(payload) {
-      return apiRequest('/api/auth/profile/password', { method: 'PUT', body: payload })
+    async changePassword(payload) {
+      const session = await apiRequest('/api/auth/profile/password', { method: 'PUT', body: payload })
+      const current = getSession()
+      if (session?.token) saveSession({ ...(current || {}), ...session })
+      return session
     },
     logout() {
       return apiRequest('/api/auth/logout', { method: 'POST' })

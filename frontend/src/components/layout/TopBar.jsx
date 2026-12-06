@@ -25,9 +25,6 @@ export default function TopBar({ onMenu, role }) {
             </span>
           </button>
           <div className="inline-flex items-center gap-space-xs bg-surface-container border border-outline-variant/60 px-space-md py-1.5 rounded-full min-w-0">
-            <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-primary shrink-0">
-              terminal
-            </span>
             <span className="font-label-md text-label-md text-on-surface truncate">
               {className}
             </span>
@@ -44,9 +41,6 @@ export default function TopBar({ onMenu, role }) {
                 className="inline-flex items-center gap-space-xs min-h-[44px] bg-primary-container text-on-primary px-space-md py-2 rounded-xl font-label-md text-label-md hover:bg-primary transition-colors shadow-sm"
                 to="/teacher/activities"
               >
-                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
-                  add
-                </span>
                 <span className="hidden md:inline">New Activity</span>
                 <span className="md:hidden">Add</span>
               </Link>

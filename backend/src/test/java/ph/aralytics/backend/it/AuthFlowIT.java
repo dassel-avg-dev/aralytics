@@ -32,6 +32,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_CLASS)
@@ -201,13 +202,25 @@ class AuthFlowIT extends AbstractApiIT {
                         "newPassword", "NewPass123"))))
                 .andExpect(status().isBadRequest());
 
-        mockMvc.perform(put("/api/auth/profile/password")
+        MvcResult passwordChanged = mockMvc.perform(put("/api/auth/profile/password")
                 .header(HttpHeaders.AUTHORIZATION, bearer(token))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json(java.util.Map.of(
                         "currentPassword", "Student123",
                         "newPassword", "NewPass123"))))
-                .andExpect(status().isNoContent());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").isNotEmpty())
+                .andReturn();
+        String refreshedToken = body(passwordChanged).path("token").asText();
+
+        // Old token is invalid after password change (tokenVersion bumped).
+        mockMvc.perform(get("/api/auth/profile")
+                .header(HttpHeaders.AUTHORIZATION, bearer(token)))
+                .andExpect(status().isUnauthorized());
+        // Fresh token from the password-change response stays valid.
+        mockMvc.perform(get("/api/auth/profile")
+                .header(HttpHeaders.AUTHORIZATION, bearer(refreshedToken)))
+                .andExpect(status().isOk());
 
         mockMvc.perform(post("/api/auth/login")
                 .contentType(MediaType.APPLICATION_JSON)

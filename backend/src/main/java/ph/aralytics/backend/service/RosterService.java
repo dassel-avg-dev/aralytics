@@ -294,7 +294,11 @@ public class RosterService {
         if (classIds.isEmpty()) {
             return List.of();
         }
-        return quizRepository.findByClazzIdInAndStatusOrderByIdDesc(classIds, QuizStatus.PUBLISHED).stream()
+        List<Quiz> quizzes = quizRepository.findWithQuestionsByClazzIdInAndStatus(classIds, QuizStatus.PUBLISHED);
+        if (!quizzes.isEmpty()) {
+            quizRepository.findQuestionsWithConceptsByQuizIdIn(quizzes.stream().map(Quiz::getId).toList());
+        }
+        return quizzes.stream()
                 .filter(quiz -> concept == null || concept.isBlank() || quizHasConcept(quiz, concept))
                 .toList();
     }

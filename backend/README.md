@@ -30,18 +30,21 @@ backend/
 │   ├── db/migration/V6__canonical_concept_names.sql            # lowercase + merge duplicate concept names
 │   ├── db/migration/V7__notification_quiz_reference.sql        # quizId + partial unique (quizId,userId) index
 │   ├── db/migration/V8__notification_type.sql      # notification type (SYSTEM/NUDGE)
+│   ├── db/migration/V10__add_class_code.sql        # nullable class.code for the student join flow
+│   ├── db/migration/V11__unique_class_code.sql     # case-insensitive unique index on class.code
 │   ├── db/seed/V2__seed_dev_postgres.sql           # demo data (`seed` profile only)
+│   ├── db/seed/V9__seed_demo_activation_key.sql    # demo activation keys (`seed` profile only)
+│   ├── db/seed/V12__seed_demo_class_code.sql       # demo class code (`seed` profile only)
 │   └── db/migration_mysql_legacy/                  # preserved legacy pre-PostgreSQL migration history, not on the Flyway classpath
 ├── src/test/          # H2-backed MockMvc ITs + Docker-gated PostgreSQL migration IT
-└── docker/            # postgres-init.sql (creates aralytics + aralytics_prod)
 ```
 
 ## Quick start
 
 All run modes read the single root `.env` file (copied from root `.env.example`):
 
-- `prod` is the default when `ENV` is unset: Spring profile `prod` on `aralytics_prod` DB (`V1`–`V8` schema, Swagger UI off, `ProductionConfigGuard` enforced, frontend demo prefill off).
-- `ENV=development` (or explicit `-Dspring-boot.run.profiles=dev,seed`): Spring profiles `dev,seed` on `aralytics` DB (`V1`–`V8` schema + `V2` seed, Swagger UI on, frontend demo prefill on).
+- `prod` is the default when `ENV` is unset: Spring profile `prod` on `aralytics_prod` DB (`V1`–`V11` schema, Swagger UI off, `ProductionConfigGuard` enforced, frontend demo prefill off).
+- `ENV=development` (or explicit `-Dspring-boot.run.profiles=dev,seed`): Spring profiles `dev,seed` on `aralytics` DB (`V1`–`V11` schema + demo seed, Swagger UI on, frontend demo prefill on).
 
 To run locally with demo data, set `ENV=development` in root `.env` or pass the `dev,seed` profiles explicitly, then restart the app (`docker compose up -d` or restart Maven + Vite).
 
@@ -57,11 +60,11 @@ npm --prefix frontend run dev # optional: start React dev server on http://local
 docker compose down           # stop containers
 ```
 
-The API listens on `http://localhost:8080`; PostgreSQL 16 is exposed on `localhost:5432`. Fresh Docker volumes auto-create both `aralytics` and `aralytics_prod` via `backend/docker/postgres-init.sql`. If you already have a pre-existing `postgres_data` Docker volume from earlier runs, create `aralytics_prod` once inside the container (`docker exec aralytics-postgres psql -U postgres -c "CREATE DATABASE aralytics_prod;"`) or recreate the volume (`docker compose down -v`).
+The API listens on `http://localhost:8080`; PostgreSQL 16 is exposed on `localhost:5432`. Fresh volumes start with only the `aralytics` database. If you use production mode, create `aralytics_prod` once inside the running container (`docker exec aralytics-db psql -U postgres -c "CREATE DATABASE aralytics_prod;"`) or recreate the volume (`docker compose down -v`).
 
 ### Option B — Local Maven + PostgreSQL 16
 
-1. Install PostgreSQL 16 (or run only the database from the repo root with `docker compose up -d postgres`), then
+1. Install PostgreSQL 16 (or run only the database from the repo root with `docker compose up -d db`), then
    ensure the databases exist:
 
    ```sql

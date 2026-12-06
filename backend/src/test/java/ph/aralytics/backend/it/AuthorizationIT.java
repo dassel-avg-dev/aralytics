@@ -77,6 +77,13 @@ class AuthorizationIT extends AbstractApiIT {
                 "Other Student", "Student123");
         String otherStudentToken = otherStudent.path("token").asText();
 
+        // Students no longer auto-enroll on activation; they join a class by code from the dashboard.
+        mockMvc.perform(post("/api/student/join-class")
+                .header(HttpHeaders.AUTHORIZATION, bearer(otherStudentToken))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json(Map.of("classCode", "CS 101: Intro to Python (Sec A)"))))
+                .andExpect(status().isCreated());
+
         JsonNode quiz = body(mockMvc.perform(get("/api/student/quiz/" + activityId)
                 .header(HttpHeaders.AUTHORIZATION, bearer(otherStudentToken)))
                 .andExpect(status().isOk())
