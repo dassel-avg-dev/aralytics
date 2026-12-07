@@ -252,8 +252,8 @@ export default function StudentLiveQuiz() {
                         aria-checked={selected}
                         className={
                           selected
-                            ? 'flex items-center gap-3 text-left px-4 py-3 min-h-[44px] rounded-xl border-2 border-primary bg-primary-fixed/40 font-body-md text-body-md text-on-surface transition-all cursor-pointer'
-                            : 'flex items-center gap-3 text-left px-4 py-3 min-h-[44px] rounded-xl border border-outline-variant/60 bg-surface-container-low hover:bg-surface-container font-body-md text-body-md text-on-surface transition-all cursor-pointer'
+                            ? 'flex items-center gap-3 text-left px-4 py-3 min-h-[44px] rounded-xl border-2 border-primary bg-primary-fixed/40 font-body-md text-body-md text-on-surface transition-[background-color,border-color,color] cursor-pointer'
+                            : 'flex items-center gap-3 text-left px-4 py-3 min-h-[44px] rounded-xl border border-outline-variant/60 bg-surface-container-low hover:bg-surface-container font-body-md text-body-md text-on-surface transition-[background-color,border-color,color] cursor-pointer'
                         }
                         onClick={() => chooseOption(option.key)}
                         role="radio"
@@ -327,7 +327,7 @@ export default function StudentLiveQuiz() {
                   role="progressbar"
                 >
                   <div
-                    className="h-full rounded-full bg-primary transition-all"
+                    className="h-full rounded-full bg-primary transition-[width]"
                     style={{ width: `${(answeredCount / questions.length) * 100}%` }}
                   />
                 </div>

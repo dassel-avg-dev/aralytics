@@ -431,7 +431,7 @@ export default function StudentsMasteryRoster() {
             <Card className="p-space-md flex flex-col gap-space-md" variant="elevated">
               <div className="flex flex-col md:flex-row gap-space-sm items-center justify-between">
                 <div className="relative w-full md:max-w-md">
-                  <input aria-label="Filter students by name, email, or topic" className="min-h-[44px] w-full bg-surface-container-low text-on-surface placeholder:text-on-surface-variant font-body-sm text-body-sm pl-4 pr-4 py-2.5 rounded-xl border border-outline-variant/60 focus:outline-none focus:ring-2 focus:ring-primary transition-all" placeholder="Filter by student name, email, or topic..." type="text" value={query} onChange={(e) => setQuery(e.target.value)} />
+                  <input aria-label="Filter students by name, email, or topic" className="min-h-[44px] w-full bg-surface-container-low text-on-surface placeholder:text-on-surface-variant font-body-sm text-body-sm pl-4 pr-4 py-2.5 rounded-xl border border-outline-variant/60 focus:outline-none focus:ring-2 focus:ring-primary transition-[background-color,border-color,box-shadow]" placeholder="Filter by student name, email, or topic..." type="text" value={query} onChange={(e) => setQuery(e.target.value)} />
                 </div>
                 {/* Subject selector dropdown */}
                 <div className="w-full md:w-auto flex items-center gap-space-xs self-stretch md:self-auto">
@@ -545,17 +545,17 @@ export default function StudentsMasteryRoster() {
                             </div>
                           </td>
                           <td className="py-3.5 px-3 text-center" title={meta.label}>
-                            <span aria-label={meta.label} className={`material-symbols-outlined text-[20px] ${meta.text}`}>
+                            <span aria-hidden="true" aria-label={meta.label} className={`material-symbols-outlined text-[20px] ${meta.text}`}>
                               {meta.icon}
                             </span>
                           </td>
                           <td className="py-3.5 px-4 text-right whitespace-nowrap">
                             <div className="flex items-center justify-end gap-1">
                               <button aria-label={`Assign remedial practice to ${student.fullName}`} className={`${rowActionBtn} text-primary`} onClick={(event) => { event.stopPropagation(); notify('Remedial assignment is not available in this version.') }} title="Assign Remedial Practice" type="button">
-                                <span className="material-symbols-outlined text-[18px]">assignment_turned_in</span>
+                                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">assignment_turned_in</span>
                               </button>
                               <button aria-label={`View details for ${student.fullName}`} className={`${rowActionBtn} text-on-surface-variant`} onClick={(event) => { event.stopPropagation(); setSelectedId(student.studentId) }} title="View student details" type="button">
-                                <span className="material-symbols-outlined text-[18px]">visibility</span>
+                                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">visibility</span>
                               </button>
                             </div>
                           </td>
@@ -637,7 +637,7 @@ export default function StudentsMasteryRoster() {
                 <div className="bg-primary-fixed/30 rounded-xl p-space-md flex flex-col gap-space-xs relative">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1.5 text-primary font-label-sm text-label-sm font-bold">
-                      <span className="material-symbols-outlined text-[16px]" style={iconFill}>psychology</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-[16px]" style={iconFill}>psychology</span>
                       <span className="">Aralytics Diagnostic Summary</span>
                     </div>
                     <span className="font-label-sm text-label-sm text-on-surface-variant">
@@ -676,7 +676,7 @@ export default function StudentsMasteryRoster() {
                     </label>
                     <span className="text-[11px] text-on-surface-variant font-label-sm">Local only</span>
                   </div>
-                  <textarea className="w-full bg-surface-container-low text-on-surface placeholder:text-on-surface-variant font-body-sm text-body-sm p-3 rounded-xl border border-outline-variant/60 focus:outline-none focus:ring-2 focus:ring-primary transition-all resize-none" id="teacherPrivateNote" placeholder="Confidential observations on code trace capability, debug sessions..." rows={3} value={note} onChange={(e) => setNote(e.target.value)}></textarea>
+                  <textarea className="w-full bg-surface-container-low text-on-surface placeholder:text-on-surface-variant font-body-sm text-body-sm p-3 rounded-xl border border-outline-variant/60 focus:outline-none focus:ring-2 focus:ring-primary transition-[background-color,border-color,box-shadow] resize-none" id="teacherPrivateNote" placeholder="Confidential observations on code trace capability, debug sessions..." rows={3} value={note} onChange={(e) => setNote(e.target.value)}></textarea>
                   <div className="flex items-center justify-between mt-1">
                     <span className="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
                       {savedLabel}
@@ -695,7 +695,7 @@ export default function StudentsMasteryRoster() {
             <Card className="p-space-md flex flex-col gap-space-sm" variant="elevated">
               <div className="flex items-center justify-between">
                 <h4 className="font-label-lg text-label-lg text-on-surface font-bold flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-[18px] text-secondary">checklist</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-secondary">checklist</span>
                   Remediation Activity (Current Cycle)
                 </h4>
                 <span className="font-label-sm text-label-sm text-on-surface-variant">{activeLearners} / {counts.all} Active</span>
@@ -741,7 +741,7 @@ export default function StudentsMasteryRoster() {
                 onClick={closeInviteModal}
                 type="button"
               >
-                <span className="material-symbols-outlined text-[20px]">close</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[20px]">close</span>
               </button>
             </div>
 
@@ -759,7 +759,7 @@ export default function StudentsMasteryRoster() {
                   <span className="font-body-sm text-body-sm text-on-surface-variant">{inviteResult.className || 'Your class'}</span>
                 </div>
                 <Button className="w-full" onClick={copyInviteKey} variant="secondary">
-                  <span className="material-symbols-outlined text-[18px]">content_copy</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-[18px]">content_copy</span>
                   <span>Copy Code</span>
                 </Button>
                 <p className="font-body-sm text-body-sm text-on-surface-variant text-center">
@@ -807,7 +807,7 @@ export default function StudentsMasteryRoster() {
                 onClick={closeBatchNudgeModal}
                 type="button"
               >
-                <span className="material-symbols-outlined text-[20px]">close</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[20px]">close</span>
               </button>
             </div>
 
@@ -815,7 +815,7 @@ export default function StudentsMasteryRoster() {
             <label className="flex flex-col gap-1.5 font-label-md text-label-md text-on-surface" htmlFor="batch-nudge-message">
               Message
               <textarea
-                className="w-full bg-surface-container-low text-on-surface placeholder:text-on-surface-variant font-body-sm text-body-sm p-3 rounded-xl border border-outline-variant/60 focus:outline-none focus:ring-2 focus:ring-primary transition-all resize-none"
+                className="w-full bg-surface-container-low text-on-surface placeholder:text-on-surface-variant font-body-sm text-body-sm p-3 rounded-xl border border-outline-variant/60 focus:outline-none focus:ring-2 focus:ring-primary transition-[background-color,border-color,box-shadow] resize-none"
                 id="batch-nudge-message"
                 maxLength={2000}
                 placeholder="e.g. Don't forget to review `range()` before the quiz tomorrow!"
@@ -830,7 +830,7 @@ export default function StudentsMasteryRoster() {
               type="submit"
               variant="primary"
             >
-              <span className="material-symbols-outlined text-[18px]">
+              <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
                 {sendingNudge ? 'progress_activity' : 'send'}
               </span>
               <span>{sendingNudge ? 'Sending Nudge…' : 'Send Nudge'}</span>
@@ -843,12 +843,12 @@ export default function StudentsMasteryRoster() {
       <div
         aria-live="polite"
         className={
-          'fixed bottom-6 right-6 z-50 transform transition-all duration-300 flex items-center gap-space-sm bg-inverse-surface text-inverse-on-surface px-space-lg py-3 rounded-xl shadow-xl max-w-md ' +
+          'fixed bottom-6 right-6 z-50 transform transition-[transform,opacity] duration-300 flex items-center gap-space-sm bg-inverse-surface text-inverse-on-surface px-space-lg py-3 rounded-xl shadow-xl max-w-md ' +
           (toast ? '' : 'translate-y-24 opacity-0 pointer-events-none')
         }
         role="status"
       >
-        <span className="material-symbols-outlined text-secondary-fixed text-[20px]" style={iconFill}>info</span>
+        <span aria-hidden="true" className="material-symbols-outlined text-secondary-fixed text-[20px]" style={iconFill}>info</span>
         <span className="font-label-md text-label-md">{toast}</span>
       </div>
     </div>

@@ -55,7 +55,7 @@ export default function Sidebar({ open = false, onClose, role }) {
             <NavLink
               key={item.path}
               className={({ isActive }) =>
-                `flex items-center gap-space-sm min-h-[44px] px-space-md py-space-sm rounded-xl font-label-lg text-label-lg transition-all ${
+                `flex items-center gap-space-sm min-h-[44px] px-space-md py-space-sm rounded-xl font-label-lg text-label-lg transition-[background-color,color,box-shadow] ${
                   isActive
                     ? 'bg-primary-container text-on-primary font-bold shadow-sm'
                     : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface'
@@ -64,17 +64,29 @@ export default function Sidebar({ open = false, onClose, role }) {
               to={item.path}
               onClick={onClose}
             >
-              <span aria-hidden="true" className="material-symbols-outlined text-[20px]">
-                {item.icon}
-              </span>
-              <span>{item.label}</span>
+              {({ isActive }) => (
+                <>
+                  <span
+                    aria-hidden="true"
+                    className="material-symbols-outlined text-[20px]"
+                    style={
+                      isActive
+                        ? { fontVariationSettings: "'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24" }
+                        : undefined
+                    }
+                  >
+                    {item.icon}
+                  </span>
+                  <span>{item.label}</span>
+                </>
+              )}
             </NavLink>
           ))}
         </nav>
       </div>
       <div className="p-space-sm m-space-md rounded-2xl bg-surface-container-low border border-outline-variant/60 flex items-center justify-between gap-space-xs">
         <Link
-          className="flex items-center gap-space-sm min-w-0 min-h-[44px] pl-1 rounded-xl"
+          className="flex items-center gap-space-sm min-w-0 min-h-[44px] pl-1 rounded-lg"
           title={isAdmin ? 'Provisioning' : 'View profile'}
           to={isAdmin ? '/admin/dashboard' : '/profile'}
         >
@@ -90,7 +102,7 @@ export default function Sidebar({ open = false, onClose, role }) {
         </Link>
         <Link
           aria-label="Sign out"
-          className="min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-on-surface-variant hover:text-error hover:bg-danger-tint transition-colors shrink-0"
+          className="min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center text-on-surface-variant hover:text-error hover:bg-danger-tint transition-colors shrink-0"
           onClick={handleLogout}
           title="Sign out"
           to={isAdmin ? '/admin/login' : '/login'}

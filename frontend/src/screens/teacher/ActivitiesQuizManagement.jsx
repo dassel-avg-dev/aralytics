@@ -219,7 +219,7 @@ export default function ActivitiesQuizManagement() {
             </p>
           </div>
           <Button className="shrink-0" onClick={openCreate} variant="primary">
-            <span className="material-symbols-outlined text-[18px]">add</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[18px]">add</span>
             <span>Create Activity</span>
           </Button>
         </div>
@@ -257,7 +257,7 @@ export default function ActivitiesQuizManagement() {
             {list.map((activity) => (
               <Card
                 key={activity.id}
-                className="flex flex-col justify-between p-space-lg hover:shadow-md transition-all gap-space-md"
+                className="flex flex-col justify-between p-space-lg hover:shadow-md transition-shadow gap-space-md"
                 variant="elevated"
               >
                 <div className="flex flex-col gap-space-sm">
@@ -306,7 +306,7 @@ export default function ActivitiesQuizManagement() {
                     title="Edit draft details"
                     type="button"
                   >
-                    <span className="material-symbols-outlined text-[20px]">edit_note</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-[20px]">edit_note</span>
                   </button>
                   {activity.status === 'DRAFT' ? (
                     <Button
@@ -315,7 +315,7 @@ export default function ActivitiesQuizManagement() {
                       variant="primary"
                     >
                       <span>{busyId === activity.id ? 'Publishing…' : 'Publish Activity'}</span>
-                      <span className="material-symbols-outlined text-[16px]">send</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-[16px]">send</span>
                     </Button>
                   ) : (
                     <span className="font-label-sm text-label-sm text-on-surface-variant">
@@ -351,7 +351,7 @@ export default function ActivitiesQuizManagement() {
                   onClick={closeDrawer}
                   type="button"
                 >
-                  <span className="material-symbols-outlined text-[20px]">close</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-[20px]">close</span>
                 </button>
               </div>
 
@@ -532,7 +532,7 @@ export default function ActivitiesQuizManagement() {
       {toast && (
         <div className="fixed bottom-6 right-6 z-50 pointer-events-none" role="status" aria-live="polite">
           <div className="bg-inverse-surface text-inverse-on-surface px-space-md py-3 rounded-xl shadow-xl flex items-center gap-2">
-            <span className="material-symbols-outlined text-[20px]">check_circle</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[20px]">check_circle</span>
             <span className="font-label-md text-label-md">{toast}</span>
           </div>
         </div>

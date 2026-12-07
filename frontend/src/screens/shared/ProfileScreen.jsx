@@ -8,7 +8,7 @@ import { useApiResource } from '../../api/useApiResource'
 import { DataError, LoadingBlock } from '../../components/DataState'
 
 const FIELD =
-  'w-full px-4 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 font-body-md text-body-md text-on-surface placeholder:text-outline focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition-all'
+  'w-full px-4 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 font-body-md text-body-md text-on-surface placeholder:text-outline focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition-[background-color,border-color,box-shadow]'
 
 function Notice({ notice }) {
   if (!notice) return null
@@ -22,7 +22,7 @@ function Notice({ notice }) {
       }`}
       role={error ? 'alert' : 'status'}
     >
-      <span className="material-symbols-outlined text-[18px] shrink-0">
+      <span aria-hidden="true" className="material-symbols-outlined text-[18px] shrink-0">
         {error ? 'error' : 'check_circle'}
       </span>
       <span>{notice.text}</span>
@@ -88,7 +88,7 @@ export default function ProfileScreen() {
   }
 
   return (
-    <div className="max-w-[1120px] mx-auto px-4 lg:px-8 py-6 flex flex-col gap-6">
+    <div className="max-w-[1120px] mx-auto px-4 lg:px-8 py-5 flex flex-col gap-5">
       <div className="flex flex-col gap-1">
         <h1 className="font-headline-lg text-headline-lg text-on-surface">My Profile</h1>
         <p className="font-body-md text-body-md text-on-surface-variant">
@@ -101,7 +101,7 @@ export default function ProfileScreen() {
 
       {user && (
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-          <Card variant="elevated" className="xl:col-span-7 p-6 flex flex-col gap-5">
+          <Card variant="elevated" className="xl:col-span-7 p-5 flex flex-col gap-4">
             <div className="flex items-center justify-between gap-4 pb-4 border-b border-outline-variant/40">
               <div className="flex items-center gap-3.5 min-w-0">
                 <Avatar name={user.fullName || user.username} size="lg" />
@@ -136,7 +136,7 @@ export default function ProfileScreen() {
               ))}
             </div>
 
-            <form className="flex flex-col gap-4 pt-2 border-t border-outline-variant/40" onSubmit={saveProfile}>
+            <form className="flex flex-col gap-3 pt-2 border-t border-outline-variant/40" onSubmit={saveProfile}>
               <label className="flex flex-col gap-1">
                 <span className="font-label-md text-label-md font-semibold text-on-surface">Full Name</span>
                 <input
@@ -167,13 +167,13 @@ export default function ProfileScreen() {
               </label>
               <Notice notice={profileNotice} />
               <Button className="self-start" disabled={savingProfile} type="submit" variant="primary">
-                <span className="material-symbols-outlined text-[20px]">save</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[20px]">save</span>
                 {savingProfile ? 'Saving…' : 'Save Profile'}
               </Button>
             </form>
           </Card>
 
-          <Card variant="elevated" className="xl:col-span-5 p-6 flex flex-col gap-5">
+          <Card variant="elevated" className="xl:col-span-5 p-5 flex flex-col gap-4">
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-headline-sm text-headline-sm text-on-surface">Change Password</h2>
               <Button
@@ -182,13 +182,18 @@ export default function ProfileScreen() {
                 size="sm"
                 variant="ghost"
               >
-                <span className="material-symbols-outlined text-[18px]">
-                  {showPasswords ? 'visibility_off' : 'visibility'}
+                <span aria-hidden="true" className="relative inline-flex w-[18px] h-[18px] items-center justify-center">
+                  <span className={`material-symbols-outlined text-[18px] absolute inset-0 flex items-center justify-center transition-[opacity,transform,filter] duration-200 ease-[cubic-bezier(0.2,0,0,1)] ${showPasswords ? 'opacity-100 scale-100 blur-0' : 'opacity-0 scale-25 blur-[4px]'}`}>
+                    visibility_off
+                  </span>
+                  <span className={`material-symbols-outlined text-[18px] absolute inset-0 flex items-center justify-center transition-[opacity,transform,filter] duration-200 ease-[cubic-bezier(0.2,0,0,1)] ${showPasswords ? 'opacity-0 scale-25 blur-[4px]' : 'opacity-100 scale-100 blur-0'}`}>
+                    visibility
+                  </span>
                 </span>
                 <span>{showPasswords ? 'Hide' : 'Show'}</span>
               </Button>
             </div>
-            <form className="flex flex-col gap-4" onSubmit={savePassword}>
+            <form className="flex flex-col gap-3" onSubmit={savePassword}>
               <label className="flex flex-col gap-1">
                 <span className="font-label-md text-label-md font-semibold text-on-surface">
                   Current Password
@@ -235,7 +240,7 @@ export default function ProfileScreen() {
               </label>
               <Notice notice={passwordNotice} />
               <Button className="self-start" disabled={savingPassword} type="submit" variant="primary">
-                <span className="material-symbols-outlined text-[20px]">lock_reset</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[20px]">lock_reset</span>
                 {savingPassword ? 'Updating…' : 'Update Password'}
               </Button>
             </form>

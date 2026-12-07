@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import NotificationBell from '../NotificationBell'
+import ThemeToggle from '../ThemeToggle'
 import Avatar from '../ui/Avatar'
 import { getStoredClasses, getStoredUser } from '../../api/client'
 
@@ -31,6 +32,7 @@ export default function TopBar({ onMenu, role }) {
           </div>
         </div>
         <div className="flex items-center gap-space-sm shrink-0">
+          <ThemeToggle className="bg-transparent" />
           {!isAdmin && (
             <>
               <NotificationBell

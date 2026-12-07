@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 /*
   Aralytics design system: "Warm Editorial EdTech"
@@ -158,6 +159,71 @@
   --spacing-space-xl: 2rem;
 }
 
+/* Night Study Desk dark mode counterpart — overrides semantic @theme tokens */
+html.dark {
+  color-scheme: dark;
+
+  --color-primary: #9185ff;
+  --color-primary-container: #a69cff;
+  --color-on-primary: #110c2b;
+  --color-on-primary-container: #1c1642;
+  --color-primary-fixed: #26214d;
+  --color-primary-fixed-dim: #362f6b;
+  --color-on-primary-fixed: #ebe8ff;
+  --color-on-primary-fixed-variant: #c6c0ff;
+  --color-inverse-primary: #422ec2;
+  --color-surface-tint: #9185ff;
+
+  --color-secondary: #4fd8c4;
+  --color-on-secondary: #04241f;
+  --color-secondary-container: #123b35;
+  --color-on-secondary-container: #9beee1;
+
+  --color-tertiary: #f6c453;
+  --color-on-tertiary: #251a00;
+  --color-tertiary-container: #4a380d;
+  --color-on-tertiary-container: #ffdf9a;
+
+  --color-error: #ff8589;
+  --color-on-error: #2d0609;
+  --color-error-container: #4d151b;
+  --color-on-error-container: #ffd6d8;
+
+  --color-surface: #12131d;
+  --color-on-surface: #f3efe6;
+  --color-surface-dim: #0e0f18;
+  --color-surface-bright: #12131d;
+  --color-surface-variant: #2d314a;
+  --color-on-surface-variant: #b4b7cc;
+  --color-surface-container-lowest: #1a1c2b;
+  --color-surface-container-low: #1f2233;
+  --color-surface-container: #25283d;
+  --color-surface-container-high: #2d314a;
+  --color-surface-container-highest: #363b59;
+
+  --color-inverse-surface: #090a12;
+  --color-inverse-on-surface: #f3efe6;
+
+  --color-outline: #8e92ad;
+  --color-outline-variant: #383c56;
+
+  --color-background: #12131d;
+  --color-on-background: #f3efe6;
+
+  --color-status-ok: #4ade99;
+  --color-status-ok-tint: #12332c;
+  --color-warn: #f6c453;
+  --color-warn-tint: #382b12;
+  --color-danger: #ff6b70;
+  --color-danger-tint: #3d191e;
+  --color-info: #7bb3ff;
+  --color-info-tint: #182a45;
+  --color-ink: #0b0c14;
+  --color-slate: #b4b7cc;
+  --color-lavender-ash: #2d314a;
+  --color-cream: #12131d;
+}
+
 @layer base {
   html,
   body {
@@ -177,6 +243,14 @@
   a {
     text-underline-offset: 0.18em;
   }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
   table {
     font-variant-numeric: tabular-nums;
   }
@@ -188,6 +262,7 @@
   }
   /* Subtle thin scrollbar */
   html {
+    color-scheme: light;
     scrollbar-width: thin;
     scrollbar-color: var(--color-outline-variant) transparent;
   }
@@ -225,11 +300,11 @@
     background-color: var(--color-primary);
     color: var(--color-on-primary);
   }
-  /* Gentle press feedback that any Tailwind utility can override */
-  :where(button, [role='button']):not(:disabled):active {
-    transform: scale(0.98);
+  /* Gentle press feedback that any Tailwind utility or static prop can override */
+  :where(button, [role='button']):not(:disabled):not([data-static='true']):active {
+    transform: scale(0.96);
   }
-  /* Respect users who turn off motion */
+  /* Respect users who turn off motion while preserving state-change feedback */
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
@@ -237,9 +312,13 @@
     *,
     ::before,
     ::after {
-      animation-duration: 0.01ms !important;
+      animation-duration: 0s !important;
       animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
+      transition-property: color, background-color, border-color, opacity, box-shadow !important;
+      transition-duration: 100ms !important;
+    }
+    :where(button, [role='button']):not(:disabled):active {
+      transform: none;
     }
   }
 }

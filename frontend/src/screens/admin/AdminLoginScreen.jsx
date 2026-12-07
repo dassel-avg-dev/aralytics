@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import BrandLogo from '../../components/BrandLogo'
+import ThemeToggle from '../../components/ThemeToggle'
 import Button from '../../components/ui/Button'
 import Badge from '../../components/ui/Badge'
 import Card from '../../components/ui/Card'
@@ -12,7 +13,7 @@ const ADMIN_PASSWORD = 'admin123'
 const IS_DEMO = import.meta.env.VITE_DEMO_MODE === 'true'
 
 const INPUT_CLASS =
-  'w-full bg-surface-container-low text-on-surface placeholder:text-outline/70 border border-outline-variant/50 pl-10 pr-4 py-2.5 sm:py-3 rounded-xl font-body-lg text-[14.5px] transition-all focus:bg-surface-container-lowest focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
+  'w-full bg-surface-container-low text-on-surface placeholder:text-outline/70 border border-outline-variant/50 pl-10 pr-4 py-2.5 rounded-xl font-body-lg text-[14.5px] transition-[background-color,border-color,box-shadow] focus:bg-surface-container-lowest focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
 
 export default function AdminLoginScreen() {
   const navigate = useNavigate()
@@ -43,17 +44,21 @@ export default function AdminLoginScreen() {
       <header className="w-full bg-surface/90 backdrop-blur-xl border-b border-outline-variant/50 shrink-0">
         <div className="max-w-[1120px] mx-auto px-4 md:px-6 h-16 flex items-center justify-between">
           <BrandLogo to="/" />
-          <Link
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-2 font-label-lg text-[14px] font-medium text-on-surface-variant hover:text-primary transition-colors"
-            to="/login"
-          >
-            <span aria-hidden="true" className="material-symbols-outlined text-[18px]">school</span>
-            <span>Student / Teacher sign in</span>
-          </Link>
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <ThemeToggle />
+            <Link
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-2 font-label-lg text-[14px] font-medium text-on-surface-variant hover:text-primary transition-colors whitespace-nowrap"
+              to="/login"
+            >
+              <span aria-hidden="true" className="material-symbols-outlined text-[18px]">school</span>
+              <span className="hidden sm:inline">Student / Teacher sign in</span>
+              <span className="sm:hidden">Sign in</span>
+            </Link>
+          </div>
         </div>
       </header>
 
-      <main className="flex-1 min-h-0 w-full max-w-[1120px] mx-auto px-4 md:px-6 py-6 flex items-center justify-center">
+      <main className="flex-1 min-h-0 w-full max-w-[1120px] mx-auto px-4 md:px-6 py-4 flex items-center justify-center">
         <Card variant="elevated" className="w-full max-w-[860px] overflow-hidden grid grid-cols-1 md:grid-cols-2">
           <div className="bg-primary text-on-primary p-6 sm:p-8 flex flex-col justify-between gap-space-xl">
             <div className="flex flex-col gap-space-md">
@@ -141,8 +146,13 @@ export default function AdminLoginScreen() {
                   onClick={() => setShowPassword((visible) => !visible)}
                   type="button"
                 >
-                  <span aria-hidden="true" className="material-symbols-outlined text-[20px]">
-                    {showPassword ? 'visibility_off' : 'visibility'}
+                  <span aria-hidden="true" className="relative inline-flex w-5 h-5 items-center justify-center">
+                    <span className={`material-symbols-outlined text-[20px] absolute inset-0 flex items-center justify-center transition-[opacity,transform,filter] duration-200 ease-[cubic-bezier(0.2,0,0,1)] ${showPassword ? 'opacity-100 scale-100 blur-0' : 'opacity-0 scale-25 blur-[4px]'}`}>
+                      visibility_off
+                    </span>
+                    <span className={`material-symbols-outlined text-[20px] absolute inset-0 flex items-center justify-center transition-[opacity,transform,filter] duration-200 ease-[cubic-bezier(0.2,0,0,1)] ${showPassword ? 'opacity-0 scale-25 blur-[4px]' : 'opacity-100 scale-100 blur-0'}`}>
+                      visibility
+                    </span>
                   </span>
                 </button>
               </div>

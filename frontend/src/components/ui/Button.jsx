@@ -10,34 +10,36 @@ const VARIANTS = {
 }
 
 const SIZES = {
-  sm: 'px-3 py-1.5 min-h-[36px] text-label-md rounded-xl',
+  sm: 'px-3 py-1.5 min-h-[40px] text-label-md rounded-xl',
   md: 'px-4 py-2.5 min-h-[44px] text-label-lg rounded-xl',
   lg: 'px-6 py-3 min-h-[48px] text-label-lg rounded-2xl',
 }
 
 const BASE =
-  'inline-flex items-center justify-center gap-2 font-label-lg font-semibold transition-all cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:opacity-50 disabled:pointer-events-none'
+  'inline-flex items-center justify-center gap-2 font-label-lg font-semibold transition-[background-color,color,border-color,box-shadow,transform] cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:opacity-50 disabled:pointer-events-none'
 
 export default function Button({
   variant = 'primary',
   size = 'md',
   to,
+  static: isStatic = false,
   className = '',
   children,
   ...rest
 }) {
   const classes = `${BASE} ${VARIANTS[variant] || VARIANTS.primary} ${SIZES[size] || SIZES.md} ${className}`
+  const staticAttr = isStatic ? 'true' : undefined
 
   if (to) {
     return (
-      <Link className={classes} to={to} {...rest}>
+      <Link className={classes} data-static={staticAttr} to={to} {...rest}>
         {children}
       </Link>
     )
   }
 
   return (
-    <button className={classes} type={rest.type || 'button'} {...rest}>
+    <button className={classes} data-static={staticAttr} type={rest.type || 'button'} {...rest}>
       {children}
     </button>
   )

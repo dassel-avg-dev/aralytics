@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import BrandLogo from '../../components/BrandLogo'
+import ThemeToggle from '../../components/ThemeToggle'
 import Button from '../../components/ui/Button'
 import Badge from '../../components/ui/Badge'
 import Card from '../../components/ui/Card'
@@ -24,7 +25,7 @@ const DEFAULT_CREDENTIALS = IS_PROD
     }
 
 const INPUT_CLASS =
-  'w-full bg-surface-container-low text-on-surface placeholder:text-outline/70 border border-outline-variant/50 pl-4 pr-4 py-2.5 sm:py-3 rounded-xl font-body-lg text-[14.5px] transition-all focus:bg-surface-container-lowest focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
+  'w-full bg-surface-container-low text-on-surface placeholder:text-outline/70 border border-outline-variant/50 pl-4 pr-4 py-2.5 rounded-xl font-body-lg text-[14.5px] transition-[background-color,border-color,box-shadow] focus:bg-surface-container-lowest focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
 
 export default function LoginScreen() {
   const navigate = useNavigate()
@@ -90,31 +91,32 @@ export default function LoginScreen() {
   return (
     <div className="bg-surface font-body-md text-on-surface min-h-dvh flex flex-col justify-between antialiased selection:bg-primary-fixed selection:text-on-primary-fixed overflow-x-hidden">
       <header className="w-full bg-surface/90 backdrop-blur-xl border-b border-outline-variant/50 shrink-0">
-        <div className="max-w-[1120px] mx-auto px-4 md:px-6 h-16 flex items-center justify-between">
+        <div className="max-w-[1120px] mx-auto px-4 md:px-6 h-14 flex items-center justify-between">
           <BrandLogo to="/" />
-          <Link
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-2 font-label-lg text-[14px] font-medium text-on-surface-variant hover:text-primary transition-colors"
-            data-path="support"
-            to="/#pilot-signup"
-          >
-            <span className="material-symbols-outlined text-[18px]">help</span>
-            <span>Help &amp; Support</span>
-          </Link>
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <ThemeToggle />
+            <Link
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-2 font-label-lg text-[14px] font-medium text-on-surface-variant hover:text-primary transition-colors whitespace-nowrap"
+              data-path="support"
+              to="/#pilot-signup"
+            >
+              <span aria-hidden="true" className="material-symbols-outlined text-[18px]">help</span>
+              <span className="hidden sm:inline">Help &amp; Support</span>
+              <span className="sm:hidden">Help</span>
+            </Link>
+          </div>
         </div>
       </header>
 
-      <main className="flex-1 min-h-0 w-full max-w-[1120px] mx-auto px-4 md:px-6 py-6 flex items-center justify-center">
+      <main className="flex-1 min-h-0 w-full max-w-[1120px] mx-auto px-4 md:px-6 py-2.5 flex items-center justify-center">
         <div className="flex flex-col w-full items-center justify-center">
           <div className="w-full max-w-[460px] relative">
-            <Card variant="elevated" className="relative p-5 sm:p-7 flex flex-col gap-4">
-              <div className="flex flex-col items-center text-center gap-1">
-                <div className="w-10 h-10 rounded-xl bg-primary-fixed text-primary flex items-center justify-center">
-                  <span className="material-symbols-outlined text-[22px]">terminal</span>
-                </div>
-                <h1 className="font-display-lg text-[26px] sm:text-[28px] leading-[1.18] font-extrabold tracking-tight text-on-surface mt-1 text-balance">
+            <Card variant="elevated" className="relative p-4 sm:p-5 flex flex-col gap-2.5">
+              <div className="flex flex-col items-center text-center gap-0.5">
+                <h1 className="font-display-lg text-[24px] sm:text-[26px] leading-tight font-extrabold tracking-tight text-on-surface text-balance">
                   Welcome to Aralytics
                 </h1>
-                <p className="font-body-md text-[14px] text-on-surface-variant max-w-[360px]">
+                <p className="font-body-md text-[13.5px] text-on-surface-variant max-w-[360px]">
                   AI-Powered Coding Diagnostics &amp; Feedback
                 </p>
               </div>
@@ -128,30 +130,30 @@ export default function LoginScreen() {
                   aria-selected={isStudent}
                   className={
                     isStudent
-                      ? 'flex-1 min-h-[44px] py-2 px-3 rounded-lg font-label-lg text-[15px] font-semibold transition-all flex items-center justify-center gap-1.5 bg-surface-container-lowest text-primary shadow-sm cursor-pointer'
-                      : 'flex-1 min-h-[44px] py-2 px-3 rounded-lg font-label-lg text-[15px] font-medium transition-all flex items-center justify-center gap-1.5 text-on-surface-variant hover:text-on-surface cursor-pointer'
+                      ? 'flex-1 min-w-0 min-h-[44px] py-2 px-2 rounded-lg font-label-lg text-[13px] sm:text-[13.5px] font-semibold transition-[background-color,color,box-shadow] flex items-center justify-center gap-1 bg-surface-container-lowest text-primary shadow-sm cursor-pointer whitespace-nowrap'
+                      : 'flex-1 min-w-0 min-h-[44px] py-2 px-2 rounded-lg font-label-lg text-[13px] sm:text-[13.5px] font-medium transition-[background-color,color,box-shadow] flex items-center justify-center gap-1 text-on-surface-variant hover:text-on-surface cursor-pointer whitespace-nowrap'
                   }
                   id="btn-role-student"
                   onClick={() => handleRoleChange('student')}
                   role="tab"
                   type="button"
                 >
-                  <span className="material-symbols-outlined text-[20px]">school</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-[20px]">school</span>
                   <span>Student</span>
                 </button>
                 <button
                   aria-selected={!isStudent}
                   className={
                     !isStudent
-                      ? 'flex-1 min-h-[44px] py-2 px-3 rounded-lg font-label-lg text-[15px] font-semibold transition-all flex items-center justify-center gap-1.5 bg-surface-container-lowest text-primary shadow-sm cursor-pointer'
-                      : 'flex-1 min-h-[44px] py-2 px-3 rounded-lg font-label-lg text-[15px] font-medium transition-all flex items-center justify-center gap-1.5 text-on-surface-variant hover:text-on-surface cursor-pointer'
+                      ? 'flex-1 min-w-0 min-h-[44px] py-2 px-2 rounded-lg font-label-lg text-[13px] sm:text-[13.5px] font-semibold transition-[background-color,color,box-shadow] flex items-center justify-center gap-1 bg-surface-container-lowest text-primary shadow-sm cursor-pointer whitespace-nowrap'
+                      : 'flex-1 min-w-0 min-h-[44px] py-2 px-2 rounded-lg font-label-lg text-[13px] sm:text-[13.5px] font-medium transition-[background-color,color,box-shadow] flex items-center justify-center gap-1 text-on-surface-variant hover:text-on-surface cursor-pointer whitespace-nowrap'
                   }
                   id="btn-role-teacher"
                   onClick={() => handleRoleChange('teacher')}
                   role="tab"
                   type="button"
                 >
-                  <span className="material-symbols-outlined text-[20px]">person_check</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-[20px]">person_check</span>
                   <span>Teacher / Educator</span>
                 </button>
               </div>
@@ -165,7 +167,7 @@ export default function LoginScreen() {
                   }`}
                   role="alert"
                 >
-                  <span
+                  <span aria-hidden="true"
                     className={`material-symbols-outlined text-[22px] shrink-0 ${
                       errorInfo?.tone === 'warning' ? 'text-warn' : 'text-error'
                     }`}
@@ -192,7 +194,7 @@ export default function LoginScreen() {
                 </div>
               )}
 
-              <form className="flex flex-col gap-3.5" id="login-form" onSubmit={handleLogin}>
+              <form className="flex flex-col gap-2" id="login-form" onSubmit={handleLogin}>
                 <div className="flex flex-col gap-1">
                   <label
                     className="font-label-lg text-[14px] font-semibold text-on-surface flex items-center justify-between gap-2"
@@ -256,8 +258,13 @@ export default function LoginScreen() {
                       onClick={() => setShowPassword((prev) => !prev)}
                       type="button"
                     >
-                      <span className="material-symbols-outlined text-[20px]" id="password-visibility-icon">
-                        {showPassword ? 'visibility_off' : 'visibility'}
+                      <span aria-hidden="true" className="relative inline-flex w-5 h-5 items-center justify-center" id="password-visibility-icon">
+                        <span className={`material-symbols-outlined text-[20px] absolute inset-0 flex items-center justify-center transition-[opacity,transform,filter] duration-200 ease-[cubic-bezier(0.2,0,0,1)] ${showPassword ? 'opacity-100 scale-100 blur-0' : 'opacity-0 scale-25 blur-[4px]'}`}>
+                          visibility_off
+                        </span>
+                        <span className={`material-symbols-outlined text-[20px] absolute inset-0 flex items-center justify-center transition-[opacity,transform,filter] duration-200 ease-[cubic-bezier(0.2,0,0,1)] ${showPassword ? 'opacity-0 scale-25 blur-[4px]' : 'opacity-100 scale-100 blur-0'}`}>
+                          visibility
+                        </span>
                       </span>
                     </button>
                   </div>
@@ -267,8 +274,8 @@ export default function LoginScreen() {
                   <label className="flex items-center gap-2 cursor-pointer select-none group min-h-[44px]">
                     <div className="relative flex items-center">
                       <input className="peer sr-only" id="remember-me" type="checkbox" />
-                      <div className="w-4.5 h-4.5 rounded-md bg-surface-container-low border border-outline-variant/60 peer-checked:bg-primary peer-checked:border-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2 transition-all flex items-center justify-center shadow-xs peer-checked:[&>span]:opacity-100">
-                        <span className="material-symbols-outlined text-on-primary text-[14px] opacity-0 transition-opacity">
+                      <div className="w-4.5 h-4.5 rounded-md bg-surface-container-low border border-outline-variant/60 peer-checked:bg-primary peer-checked:border-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2 transition-[background-color,border-color,box-shadow] flex items-center justify-center shadow-xs peer-checked:[&>span]:opacity-100">
+                        <span aria-hidden="true" className="material-symbols-outlined text-on-primary text-[14px] opacity-0 transition-opacity">
                           check
                         </span>
                       </div>
@@ -284,19 +291,19 @@ export default function LoginScreen() {
                   className="w-full mt-1"
                   disabled={authState !== 'idle'}
                   id="btn-submit"
-                  size="lg"
+                  size="md"
                   type="submit"
                   variant="primary"
                 >
                   {authState === 'authenticating' && (
                     <>
-                      <span className="material-symbols-outlined text-[20px] animate-spin">progress_activity</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-[20px] animate-spin">progress_activity</span>
                       <span>Authenticating...</span>
                     </>
                   )}
                   {authState === 'authenticated' && (
                     <>
-                      <span className="material-symbols-outlined text-[20px]">check_circle</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-[20px]">check_circle</span>
                       <span>Authenticated</span>
                     </>
                   )}
@@ -306,9 +313,9 @@ export default function LoginScreen() {
                 </Button>
               </form>
 
-              <div className="bg-surface-container-low border border-outline-variant/40 rounded-2xl p-3.5 flex flex-col gap-1.5">
+              <div className="bg-surface-container-low border border-outline-variant/40 rounded-xl p-2.5 flex flex-col gap-1">
                 <div className="flex items-start gap-2.5">
-                  <span className="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5">
+                  <span aria-hidden="true" className="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5">
                     verified_user
                   </span>
                   <div className="flex flex-col gap-0.5">
@@ -332,9 +339,9 @@ export default function LoginScreen() {
               </div>
             </Card>
 
-            <div className="flex flex-col items-center text-center gap-1 mt-3">
+            <div className="flex flex-col items-center text-center gap-1 mt-1.5">
               <div className="flex items-center gap-1.5 text-on-surface-variant">
-                <span className="material-symbols-outlined text-[16px] text-secondary">shield</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-secondary">shield</span>
                 <span className="font-label-md text-[12px] font-medium">
                   Compliant with Philippine Data Privacy Act of 2012 (RA 10173)
                 </span>
@@ -344,7 +351,7 @@ export default function LoginScreen() {
         </div>
       </main>
 
-      <footer className="w-full bg-surface-container-low/60 border-t border-outline-variant/40 py-3.5 shrink-0">
+      <footer className="w-full bg-surface-container-low/60 border-t border-outline-variant/40 py-2.5 shrink-0">
         <div className="max-w-[1120px] mx-auto px-4 md:px-6 flex flex-col sm:flex-row items-center justify-between gap-3">
           <span className="font-body-md text-[13.5px] text-on-surface-variant">
             © {CURRENT_YEAR} Aralytics Platform. Empowering learners and educators nationwide.

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import BrandLogo from '../BrandLogo'
 import NotificationBell from '../NotificationBell'
+import ThemeToggle from '../ThemeToggle'
 import Avatar from '../ui/Avatar'
 import { getStoredUser, logout } from '../../api/client'
 
@@ -59,7 +60,7 @@ export default function StudentShell({ children }) {
                   key={item.path}
                   to={item.path}
                   className={({ isActive }) =>
-                    `px-3.5 py-2 rounded-xl font-label-lg text-label-lg transition-all ${
+                    `px-3.5 py-2 rounded-xl font-label-lg text-label-lg transition-[background-color,color] ${
                       isActive
                         ? 'bg-surface-container-high text-primary font-bold'
                         : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
@@ -72,6 +73,7 @@ export default function StudentShell({ children }) {
             </nav>
           </div>
           <div className="flex items-center gap-space-sm">
+            <ThemeToggle />
             <NotificationBell
               role="student"
               buttonClassName="relative min-w-[44px] min-h-[44px] rounded-xl bg-surface-container-low hover:bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer"

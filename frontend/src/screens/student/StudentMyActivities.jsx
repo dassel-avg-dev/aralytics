@@ -119,8 +119,8 @@ export default function StudentMyActivities() {
               aria-selected={active}
               className={
                 active
-                  ? 'px-4 py-2 min-h-[44px] rounded-xl font-label-lg text-label-lg font-bold bg-surface-container-lowest text-primary shadow-sm transition-all shrink-0 cursor-pointer'
-                  : 'px-4 py-2 min-h-[44px] rounded-xl font-label-lg text-label-lg font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all shrink-0 cursor-pointer'
+                  ? 'px-4 py-2 min-h-[44px] rounded-xl font-label-lg text-label-lg font-bold bg-surface-container-lowest text-primary shadow-sm transition-[background-color,color,box-shadow] shrink-0 cursor-pointer'
+                  : 'px-4 py-2 min-h-[44px] rounded-xl font-label-lg text-label-lg font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-[background-color,color,box-shadow] shrink-0 cursor-pointer'
               }
               onClick={() => setActiveFilter(filter.value)}
               role="tab"

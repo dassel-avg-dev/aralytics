@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import BrandLogo from '../../components/BrandLogo'
+import ThemeToggle from '../../components/ThemeToggle'
 import Badge from '../../components/ui/Badge'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
@@ -45,8 +46,9 @@ export default function ForbiddenScreen() {
   return (
     <div className="bg-surface font-body-md text-on-surface min-h-dvh flex flex-col justify-between antialiased selection:bg-primary-fixed selection:text-on-primary-fixed overflow-x-hidden">
       <header className="w-full bg-surface/90 backdrop-blur-xl border-b border-outline-variant/50 shrink-0">
-        <div className="max-w-[1120px] mx-auto px-4 md:px-6 h-16 flex items-center">
+        <div className="max-w-[1120px] mx-auto px-4 md:px-6 h-16 flex items-center justify-between">
           <BrandLogo to="/" />
+          <ThemeToggle />
         </div>
       </header>
 
@@ -57,7 +59,7 @@ export default function ForbiddenScreen() {
               aria-hidden="true"
               className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-danger-tint text-error border border-error/20 flex items-center justify-center"
             >
-              <span className="material-symbols-outlined text-[28px] sm:text-[32px]">gpp_bad</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-[28px] sm:text-[32px]">gpp_bad</span>
             </div>
 
             <Badge tone="help">403 · Access Denied</Badge>

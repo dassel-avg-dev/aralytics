@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import BrandLogo from '../../components/BrandLogo'
+import ThemeToggle from '../../components/ThemeToggle'
 import Avatar from '../../components/ui/Avatar'
 import Badge from '../../components/ui/Badge'
 import Button from '../../components/ui/Button'
@@ -76,7 +77,7 @@ const GUARDRAILS = [
   },
   {
     metric: 'RA 10173',
-    color: 'text-on-primary',
+    color: 'text-on-primary dark:text-[#f3efe6]',
     title: 'Philippine Data Privacy Act of 2012',
     subtitle: 'Institutional student data protection',
   },
@@ -157,11 +158,12 @@ export default function LandingPage() {
             </nav>
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
+            <ThemeToggle />
             <Button className="hidden sm:inline-flex" to="/login" variant="ghost">
               Log In
             </Button>
             <a
-              className="hidden sm:inline-flex items-center justify-center px-4 py-2.5 min-h-[44px] rounded-xl bg-primary text-on-primary font-label-lg text-label-lg font-semibold shadow-sm hover:bg-primary-container transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="hidden sm:inline-flex items-center justify-center px-4 py-2.5 min-h-[44px] rounded-xl bg-primary text-on-primary font-label-lg text-label-lg font-semibold shadow-sm hover:bg-primary-container transition-[background-color,color,box-shadow,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
               href="#pilot-signup"
             >
               Start Free Classroom Pilot
@@ -174,7 +176,7 @@ export default function LandingPage() {
               title="Menu"
               type="button"
             >
-              <span className="material-symbols-outlined text-[22px]">
+              <span aria-hidden="true" className="material-symbols-outlined text-[22px]">
                 {menuOpen ? 'close' : 'menu'}
               </span>
             </button>
@@ -239,15 +241,14 @@ export default function LandingPage() {
 
               <div className="flex flex-col sm:flex-row items-center gap-3.5 w-full sm:w-auto mb-6">
                 <a
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[48px] rounded-2xl bg-primary text-on-primary font-label-lg text-label-lg font-semibold shadow-sm hover:bg-primary-container transition-all"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[48px] rounded-2xl bg-primary text-on-primary font-label-lg text-label-lg font-semibold shadow-sm hover:bg-primary-container transition-[background-color,color,box-shadow,transform]"
                   href="#pilot-signup"
                 >
                   <span>Launch Free School Pilot</span>
-                  <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
                 </a>
                 <Button onClick={() => setDemoOpen(true)} size="lg" variant="secondary">
                   <span className="w-6 h-6 rounded-full bg-primary-fixed flex items-center justify-center text-primary">
-                    <span className="material-symbols-outlined text-[16px]">play_arrow</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-[16px]">play_arrow</span>
                   </span>
                   <span>Watch 2-Min Classroom Demo</span>
                 </Button>
@@ -263,7 +264,7 @@ export default function LandingPage() {
                 </span>
                 <span aria-hidden="true" className="text-outline-variant hidden sm:inline">•</span>
                 <span className="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-secondary text-[16px]">terminal</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-secondary text-[16px]">terminal</span>
                   <span>Interactive Python diagnostic preview below — click A, B, or C</span>
                 </span>
               </div>
@@ -288,14 +289,14 @@ export default function LandingPage() {
                           Question 4 of 5 · Scenario
                         </span>
                         <span className="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1">
-                          <span className="material-symbols-outlined text-[16px]">quiz</span> Interactive Check
+                          <span aria-hidden="true" className="material-symbols-outlined text-[16px]">quiz</span> Interactive Check
                         </span>
                       </div>
                       <h2 className="font-headline-sm text-headline-sm text-on-surface mb-2">
                         Predict the output and identify any runtime issue:
                       </h2>
 
-                      <pre className="p-4 rounded-xl bg-ink text-surface text-left my-3 font-mono text-[13px] leading-relaxed overflow-x-auto">
+                      <pre className="p-4 rounded-xl bg-ink text-inverse-on-surface text-left my-3 font-mono text-[13px] leading-relaxed overflow-x-auto">
                         <code>
                           <span className="text-primary-fixed-dim"># Iterate through student grades{'\n'}</span>
                           {'grades = [88, 92, 79, 95]\n'}
@@ -314,7 +315,7 @@ export default function LandingPage() {
                           return (
                             <button
                               aria-pressed={isSelected}
-                              className={`w-full min-h-[44px] p-3.5 rounded-xl bg-surface-container-lowest flex items-center justify-between gap-2 text-left transition-all cursor-pointer ${
+                              className={`w-full min-h-[44px] p-3.5 rounded-xl bg-surface-container-lowest flex items-center justify-between gap-2 text-left transition-[background-color,border-color,box-shadow] cursor-pointer ${
                                 isSelected
                                   ? 'border-2 border-primary shadow-xs'
                                   : 'border border-outline-variant/60 hover:border-primary/50'
@@ -350,7 +351,7 @@ export default function LandingPage() {
                       <div className="flex flex-wrap items-center justify-between gap-2 mb-5 pb-4 border-b border-outline-variant/40">
                         <div className="flex items-center gap-3">
                           <div className="w-10 h-10 rounded-xl bg-primary-fixed text-primary flex items-center justify-center font-bold">
-                            <span className="material-symbols-outlined text-[24px]">smart_toy</span>
+                            <span aria-hidden="true" className="material-symbols-outlined text-[24px]">smart_toy</span>
                           </div>
                           <div>
                             <div className="font-label-lg text-label-lg text-on-surface font-bold">Aral Coach AI</div>
@@ -370,7 +371,7 @@ export default function LandingPage() {
 
                       <div className="space-y-2 mb-6">
                         <div className="flex items-center gap-2.5 p-3 rounded-xl bg-surface-container-low/70 text-on-surface font-label-sm text-label-sm">
-                          <span
+                          <span aria-hidden="true"
                             className={`material-symbols-outlined text-[18px] ${
                               activeDiagnosis.tone === 'mastered' ? 'text-secondary' : 'text-warn'
                             }`}
@@ -382,7 +383,7 @@ export default function LandingPage() {
                           </span>
                         </div>
                         <div className="flex items-center gap-2.5 p-3 rounded-xl bg-surface-container-low/70 text-on-surface font-label-sm text-label-sm">
-                          <span className="material-symbols-outlined text-primary text-[18px]">lightbulb</span>
+                          <span aria-hidden="true" className="material-symbols-outlined text-primary text-[18px]">lightbulb</span>
                           <span>
                             <strong>Next Step:</strong> {activeDiagnosis.nextStep}
                           </span>
@@ -396,7 +397,6 @@ export default function LandingPage() {
                       </span>
                       <Button size="sm" to="/student/quiz" variant="primary">
                         <span>Try Live Quiz</span>
-                        <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
                       </Button>
                     </div>
                   </div>
@@ -421,7 +421,7 @@ export default function LandingPage() {
                 <Card variant="elevated" className="p-7 flex flex-col justify-between">
                   <div>
                     <div className="w-10 h-10 rounded-xl bg-primary-fixed flex items-center justify-center text-primary mb-5">
-                      <span className="material-symbols-outlined text-[24px]">bolt</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-[24px]">bolt</span>
                     </div>
                     <h3 className="font-headline-sm text-headline-sm text-on-surface mb-2.5">
                       Instant AI Diagnostic Feedback
@@ -432,7 +432,7 @@ export default function LandingPage() {
                     </p>
                   </div>
                   <div className="mt-6 pt-4 border-t border-outline-variant/40 flex items-center gap-2 text-primary font-label-sm text-label-sm font-semibold">
-                    <span className="material-symbols-outlined text-[16px]">check</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-[16px]">check</span>
                     <span>Eliminates debugger anxiety</span>
                   </div>
                 </Card>
@@ -440,7 +440,7 @@ export default function LandingPage() {
                 <Card variant="elevated" className="p-7 flex flex-col justify-between">
                   <div>
                     <div className="w-10 h-10 rounded-xl bg-status-ok-tint flex items-center justify-center text-secondary mb-5">
-                      <span className="material-symbols-outlined text-[24px]">dashboard_customize</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-[24px]">dashboard_customize</span>
                     </div>
                     <h3 className="font-headline-sm text-headline-sm text-on-surface mb-2.5">
                       Teacher Remedial Triage
@@ -451,7 +451,7 @@ export default function LandingPage() {
                     </p>
                   </div>
                   <div className="mt-6 pt-4 border-t border-outline-variant/40 flex items-center gap-2 text-secondary font-label-sm text-label-sm font-semibold">
-                    <span className="material-symbols-outlined text-[16px]">check</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-[16px]">check</span>
                     <span>Instant lab section visibility</span>
                   </div>
                 </Card>
@@ -459,7 +459,7 @@ export default function LandingPage() {
                 <Card variant="elevated" className="p-7 flex flex-col justify-between">
                   <div>
                     <div className="w-10 h-10 rounded-xl bg-warn-tint flex items-center justify-center text-warn mb-5">
-                      <span className="material-symbols-outlined text-[24px]">quiz</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-[24px]">quiz</span>
                     </div>
                     <h3 className="font-headline-sm text-headline-sm text-on-surface mb-2.5">
                       Scenario &amp; Logic Assessments
@@ -470,7 +470,7 @@ export default function LandingPage() {
                     </p>
                   </div>
                   <div className="mt-6 pt-4 border-t border-outline-variant/40 flex items-center gap-2 text-warn font-label-sm text-label-sm font-semibold">
-                    <span className="material-symbols-outlined text-[16px]">check</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-[16px]">check</span>
                     <span>Deep conceptual mastery</span>
                   </div>
                 </Card>
@@ -500,13 +500,13 @@ export default function LandingPage() {
                       productTab === 'students'
                         ? 'bg-surface-container-lowest text-primary shadow-xs'
                         : 'text-on-surface-variant hover:text-on-surface'
-                    } font-label-lg text-label-lg font-semibold transition-all flex items-center gap-2 cursor-pointer`}
+                    } font-label-lg text-label-lg font-semibold transition-[background-color,color,box-shadow] flex items-center gap-2 cursor-pointer`}
                     id="tab-btn-students"
                     onClick={() => setProductTab('students')}
                     role="tab"
                     type="button"
                   >
-                    <span className="material-symbols-outlined text-[18px]">backpack</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-[18px]">backpack</span>
                     <span>Student Experience</span>
                   </button>
                   <button
@@ -516,13 +516,13 @@ export default function LandingPage() {
                       productTab === 'teachers'
                         ? 'bg-surface-container-lowest text-primary shadow-xs'
                         : 'text-on-surface-variant hover:text-on-surface'
-                    } font-label-lg text-label-lg font-semibold transition-all flex items-center gap-2 cursor-pointer`}
+                    } font-label-lg text-label-lg font-semibold transition-[background-color,color,box-shadow] flex items-center gap-2 cursor-pointer`}
                     id="tab-btn-teachers"
                     onClick={() => setProductTab('teachers')}
                     role="tab"
                     type="button"
                   >
-                    <span className="material-symbols-outlined text-[18px]">co_present</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-[18px]">co_present</span>
                     <span>Teacher &amp; Adviser Hub</span>
                   </button>
                 </div>
@@ -547,15 +547,15 @@ export default function LandingPage() {
                     </p>
                     <ul className="space-y-3 font-body-md text-body-md text-on-surface">
                       <li className="flex items-start gap-3">
-                        <span className="material-symbols-outlined text-secondary text-[20px] mt-0.5">check_circle</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-secondary text-[20px] mt-0.5">check_circle</span>
                         <span><strong>Line-by-Line Diagnostics:</strong> Immediate explanations for SyntaxError, TypeError, and logic flaws.</span>
                       </li>
                       <li className="flex items-start gap-3">
-                        <span className="material-symbols-outlined text-secondary text-[20px] mt-0.5">check_circle</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-secondary text-[20px] mt-0.5">check_circle</span>
                         <span><strong>Mastery Streaks:</strong> Quick drills for functions, loops, lists, and OOP concepts.</span>
                       </li>
                       <li className="flex items-start gap-3">
-                        <span className="material-symbols-outlined text-secondary text-[20px] mt-0.5">check_circle</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-secondary text-[20px] mt-0.5">check_circle</span>
                         <span><strong>Low-Bandwidth Ready:</strong> Lightweight web interface built for school computer labs.</span>
                       </li>
                     </ul>
@@ -565,11 +565,10 @@ export default function LandingPage() {
                         to="/student/dashboard"
                       >
                         <span>Preview Student Coding App</span>
-                        <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
                       </Link>
                     </div>
                   </div>
-                  <div className="lg:col-span-7 bg-surface-container-low rounded-2xl p-5 border border-outline-variant/40">
+                  <div className="lg:col-span-7 bg-surface-container-low rounded-[24px] p-3 border border-outline-variant/40">
                     <div className="bg-surface-container-lowest rounded-xl p-5 border border-outline-variant/40 space-y-4">
                       <div className="flex items-center justify-between pb-4 border-b border-outline-variant/40">
                         <div className="flex items-center gap-3">
@@ -598,20 +597,20 @@ export default function LandingPage() {
                           </p>
                         </div>
                         <Button size="sm" to="/student/dashboard" variant="primary">
-                          Simulan Na →
+                          Simulan Na
                         </Button>
                       </div>
                       <div className="grid grid-cols-3 gap-3">
                         <div className="p-3.5 rounded-xl bg-surface-container-low text-center">
-                          <span className="font-headline-md text-secondary font-bold">96%</span>
+                          <span className="font-headline-md text-secondary font-bold tabular-nums">96%</span>
                           <p className="font-label-sm text-label-sm text-on-surface-variant mt-1">For-Loops</p>
                         </div>
                         <div className="p-3.5 rounded-xl bg-surface-container-low text-center">
-                          <span className="font-headline-md text-primary font-bold">88%</span>
+                          <span className="font-headline-md text-primary font-bold tabular-nums">88%</span>
                           <p className="font-label-sm text-label-sm text-on-surface-variant mt-1">Functions</p>
                         </div>
                         <div className="p-3.5 rounded-xl bg-surface-container-low text-center">
-                          <span className="font-headline-md text-on-surface-variant font-bold">78%</span>
+                          <span className="font-headline-md text-on-surface-variant font-bold tabular-nums">78%</span>
                           <p className="font-label-sm text-label-sm text-on-surface-variant mt-1">Recursion</p>
                         </div>
                       </div>
@@ -639,15 +638,15 @@ export default function LandingPage() {
                     </p>
                     <ul className="space-y-3 font-body-md text-body-md text-on-surface">
                       <li className="flex items-start gap-3">
-                        <span className="material-symbols-outlined text-primary text-[20px] mt-0.5">analytics</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-primary text-[20px] mt-0.5">analytics</span>
                         <span><strong>Real-Time Lab Triage:</strong> Detect students facing repeated IndexError or infinite loops.</span>
                       </li>
                       <li className="flex items-start gap-3">
-                        <span className="material-symbols-outlined text-primary text-[20px] mt-0.5">download_done</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-primary text-[20px] mt-0.5">download_done</span>
                         <span><strong>Automated Mastery Reports:</strong> Export objective skill benchmarks for every student.</span>
                       </li>
                       <li className="flex items-start gap-3">
-                        <span className="material-symbols-outlined text-primary text-[20px] mt-0.5">sms</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-primary text-[20px] mt-0.5">sms</span>
                         <span><strong>Targeted Remedial Exercises:</strong> Push auto-generated 3-item debugging drills.</span>
                       </li>
                     </ul>
@@ -657,11 +656,10 @@ export default function LandingPage() {
                         to="/teacher/dashboard"
                       >
                         <span>Open Teacher CS Hub</span>
-                        <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
                       </Link>
                     </div>
                   </div>
-                  <div className="lg:col-span-7 bg-surface-container-low rounded-2xl p-5 border border-outline-variant/40">
+                  <div className="lg:col-span-7 bg-surface-container-low rounded-[24px] p-3 border border-outline-variant/40">
                     <div className="bg-surface-container-lowest rounded-xl p-5 border border-outline-variant/40 space-y-4">
                       <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-outline-variant/40">
                         <div>
@@ -673,7 +671,7 @@ export default function LandingPage() {
                           </span>
                         </div>
                         <Button size="sm" to="/teacher/dashboard" variant="primary">
-                          <span className="material-symbols-outlined text-[14px]">send</span> Push Drill
+                          <span aria-hidden="true" className="material-symbols-outlined text-[14px]">send</span> Push Drill
                         </Button>
                       </div>
                       <div className="overflow-x-auto">
@@ -734,7 +732,7 @@ export default function LandingPage() {
                       ].map((topic) => (
                         <div className="p-3.5 rounded-xl bg-surface-container-low flex items-center justify-between gap-3" key={topic.title}>
                           <div className="flex items-center gap-3">
-                            <span className={`material-symbols-outlined ${topic.color} text-[20px]`}>{topic.icon}</span>
+                            <span aria-hidden="true" className={`material-symbols-outlined ${topic.color} text-[20px]`}>{topic.icon}</span>
                             <div>
                               <h3 className="font-label-lg text-label-lg text-on-surface font-semibold">{topic.title}</h3>
                               <span className="font-body-sm text-body-sm text-on-surface-variant">{topic.desc}</span>
@@ -778,18 +776,18 @@ export default function LandingPage() {
           </section>
 
           {/* TRUTHFUL 4-PILLAR CLASSROOM GUARDRAILS BAND */}
-          <section aria-label="Classroom guardrails" className="w-full py-12 bg-primary text-on-primary">
+          <section aria-label="Classroom guardrails" className="w-full py-12 bg-primary text-on-primary dark:bg-[#231b5e] dark:text-[#f3efe6]">
             <div className="max-w-[1120px] mx-auto px-4 lg:px-6">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center md:divide-x divide-primary-fixed/20">
                 {GUARDRAILS.map((item) => (
                   <div className="p-3 flex flex-col items-center" key={item.title}>
-                    <span className={`font-metric-number text-metric-number ${item.color} font-extrabold tracking-tight leading-none`}>
+                    <span className={`font-metric-number text-metric-number ${item.color} font-extrabold tracking-tight leading-none tabular-nums`}>
                       {item.metric}
                     </span>
-                    <span className="font-label-lg text-label-lg text-on-primary font-semibold mt-2">
+                    <span className="font-label-lg text-label-lg text-on-primary dark:text-[#f3efe6] font-semibold mt-2">
                       {item.title}
                     </span>
-                    <span className="font-body-sm text-body-sm text-on-primary-container mt-0.5">
+                    <span className="font-body-sm text-body-sm text-on-primary-container dark:text-[#c9c3f5] mt-0.5">
                       {item.subtitle}
                     </span>
                   </div>
@@ -803,7 +801,7 @@ export default function LandingPage() {
             <div className="max-w-[1120px] mx-auto px-4 lg:px-6">
               <Card variant="elevated" className="p-8 sm:p-12 lg:p-14 text-center max-w-3xl mx-auto space-y-5">
                 <div className="w-12 h-12 rounded-xl bg-primary text-on-primary flex items-center justify-center mx-auto">
-                  <span className="material-symbols-outlined text-[28px]">terminal</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-[28px]">terminal</span>
                 </div>
                 <h2 className="font-headline-lg text-headline-lg sm:text-[34px] text-on-surface font-bold tracking-tight leading-tight text-balance">
                   Ready to bring diagnostic-first coding feedback to your school?
@@ -820,7 +818,7 @@ export default function LandingPage() {
                     role="status"
                   >
                     <div className="flex items-center gap-2 font-label-lg text-secondary font-semibold">
-                      <span className="material-symbols-outlined text-[20px]">check_circle</span>
+                      <span aria-hidden="true" className="material-symbols-outlined text-[20px]">check_circle</span>
                       <span>Inquiry received!</span>
                     </div>
                     <p className="font-body-md text-body-md text-on-surface-variant">
@@ -842,12 +840,12 @@ export default function LandingPage() {
                   <form className="flex flex-col sm:flex-row items-center gap-3 max-w-lg mx-auto pt-2" noValidate onSubmit={handlePilotSubmit}>
                     <div className="relative w-full">
                       <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-on-surface-variant">
-                        <span className="material-symbols-outlined text-[20px]">mail</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-[20px]">mail</span>
                       </span>
                       <input
                         aria-label="School or educator email"
                         autoComplete="email"
-                        className="w-full min-h-[48px] pl-10 pr-4 py-3 rounded-xl bg-surface-container-low border border-outline-variant/60 focus:ring-2 focus:ring-primary/25 focus:border-primary text-on-surface font-body-md text-body-md outline-none transition-all placeholder:text-on-surface-variant"
+                        className="w-full min-h-[48px] pl-10 pr-4 py-3 rounded-xl bg-surface-container-low border border-outline-variant/60 focus:ring-2 focus:ring-primary/25 focus:border-primary text-on-surface font-body-md text-body-md outline-none transition-[background-color,border-color,box-shadow] placeholder:text-on-surface-variant"
                         id="pilot-email"
                         name="email"
                         onChange={(event) => {
@@ -886,15 +884,15 @@ export default function LandingPage() {
 
                 <div className="pt-3 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-on-surface-variant font-label-sm text-label-sm">
                   <span className="flex items-center gap-1.5">
-                    <span className="material-symbols-outlined text-secondary text-[16px]">check</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-secondary text-[16px]">check</span>
                     No credit card required
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <span className="material-symbols-outlined text-secondary text-[16px]">check</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-secondary text-[16px]">check</span>
                     RA 10173 Compliant
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <span className="material-symbols-outlined text-secondary text-[16px]">check</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-secondary text-[16px]">check</span>
                     Instant Classroom Setup
                   </span>
                 </div>
@@ -919,7 +917,7 @@ export default function LandingPage() {
               <div className="flex items-center justify-between pb-3 border-b border-outline-variant/40">
                 <div className="flex items-center gap-2.5">
                   <span className="w-8 h-8 rounded-lg bg-primary text-on-primary flex items-center justify-center">
-                    <span className="material-symbols-outlined text-[18px]">play_circle</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-[18px]">play_circle</span>
                   </span>
                   <span className="font-headline-sm text-headline-sm text-on-surface" id="demo-modal-title">
                     2-Minute Classroom Walkthrough
@@ -931,18 +929,18 @@ export default function LandingPage() {
                   onClick={() => setDemoOpen(false)}
                   type="button"
                 >
-                  <span className="material-symbols-outlined text-[20px]">close</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-[20px]">close</span>
                 </button>
               </div>
-              <div className="w-full aspect-video rounded-xl bg-gradient-to-br from-ink via-primary to-primary-container relative overflow-hidden flex flex-col items-center justify-center text-center p-6">
+              <div className="w-full aspect-video rounded-xl bg-gradient-to-br from-ink via-[#3b29b5] to-[#5b4bdb] dark:from-[#0b0c14] dark:via-[#231b5e] dark:to-[#35298a] relative overflow-hidden flex flex-col items-center justify-center text-center p-6">
                 <div className="relative z-10 flex flex-col items-center">
                   <div className="w-16 h-16 rounded-full bg-accent-yellow text-on-tertiary-fixed flex items-center justify-center shadow-lg mb-3">
-                    <span className="material-symbols-outlined text-[36px]">play_arrow</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-[36px]">play_arrow</span>
                   </div>
-                  <span className="font-headline-sm text-headline-sm text-on-primary font-bold">
+                  <span className="font-headline-sm text-headline-sm text-[#ffffff] font-bold">
                     Watch: Running an Interactive Python Lab with Aralytics
                   </span>
-                  <span className="font-label-sm text-label-sm text-on-primary-container mt-1">
+                  <span className="font-label-sm text-label-sm text-[#e0dbff] mt-1">
                     Tagalog &amp; English Walkthrough · 2:14 mins
                   </span>
                 </div>

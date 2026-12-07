@@ -69,7 +69,7 @@ export default function TeacherClassroomSettings() {
             onClick={save}
             variant="primary"
           >
-            <span className="material-symbols-outlined text-[20px]">save</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[20px]">save</span>
             <span>{saving ? 'Saving…' : 'Save Settings'}</span>
           </Button>
         </div>
@@ -92,7 +92,7 @@ export default function TeacherClassroomSettings() {
             <Card className="xl:col-span-7 p-space-lg flex flex-col gap-space-md" variant="elevated">
               <div className="flex items-center gap-space-sm">
                 <div className="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-sm">
-                  <span className="material-symbols-outlined text-[24px]">terminal</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-[24px]">terminal</span>
                 </div>
                 <div>
                   <h2 className="font-headline-sm text-headline-sm text-on-surface">
@@ -111,7 +111,7 @@ export default function TeacherClassroomSettings() {
                       key={option.value}
                       aria-checked={selected}
                       className={
-                        'min-h-[44px] text-left p-space-md rounded-xl border transition-all flex items-start justify-between gap-space-sm ' +
+                        'min-h-[44px] text-left p-space-md rounded-xl border transition-[background-color,border-color,color] flex items-start justify-between gap-space-sm ' +
                         (selected
                           ? 'bg-surface-container-high border-primary/30 shadow-xs'
                           : 'bg-surface-container-low border-outline-variant/60 hover:bg-surface-container-high')
@@ -121,7 +121,7 @@ export default function TeacherClassroomSettings() {
                       type="button"
                     >
                       <div className="flex items-start gap-space-sm">
-                        <span
+                        <span aria-hidden="true"
                           className={
                             'material-symbols-outlined text-[22px] shrink-0 mt-0.5 ' +
                             (selected ? 'text-primary' : 'text-outline')

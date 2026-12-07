@@ -8,9 +8,9 @@ import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 
 const FILTER_TAB_ACTIVE =
-  'min-h-[44px] px-3 py-1.5 rounded-lg bg-surface-container-lowest text-primary font-label-sm text-label-sm font-bold shadow-xs transition-all'
+  'min-h-[44px] px-3 py-1.5 rounded-lg bg-surface-container-lowest text-primary font-label-sm text-label-sm font-bold shadow-xs transition-[background-color,color,box-shadow]'
 const FILTER_TAB_IDLE =
-  'min-h-[44px] px-3 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm transition-all'
+  'min-h-[44px] px-3 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm transition-[background-color,color,box-shadow]'
 
 const MASTERY_PILL_ACTIVE =
   'min-h-[44px] px-3.5 py-1.5 rounded-full bg-primary text-on-primary font-label-sm text-label-sm font-bold'
@@ -257,10 +257,6 @@ export default function TeacherDashboard() {
     showToast(`Encouragement sent to ${name} & parents portal.`)
   }
 
-  function sendCodeHint(name) {
-    showToast(`Code hint sent to ${name}.`)
-  }
-
   async function runExport(kind) {
     if (exporting) return
     setExporting(kind)
@@ -331,7 +327,7 @@ export default function TeacherDashboard() {
           {/* Quick Controls */}
           <div className="flex flex-wrap items-center gap-space-xs">
             <div className="inline-flex items-center bg-surface-container-low px-space-md py-2 rounded-xl text-on-surface">
-              <span className="material-symbols-outlined text-primary text-[18px] mr-1.5">calendar_today</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-primary text-[18px] mr-1.5">calendar_today</span>
               <span className="font-label-md text-label-md">Unit 4: Loops &amp; Functions (Week 6)</span>
             </div>
             <Button
@@ -442,7 +438,7 @@ export default function TeacherDashboard() {
                 <p className="font-body-sm text-body-sm text-on-surface-variant">Weekly test suite pass rates across the curriculum</p>
               </div>
               <div className="p-space-lg rounded-xl bg-surface-container-low text-center">
-                <span className="material-symbols-outlined text-[28px] text-on-surface-variant">show_chart</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[28px] text-on-surface-variant">show_chart</span>
                 <p className="font-body-md text-body-md text-on-surface-variant mt-1">
                   No weekly benchmark data is available yet. Scores will appear here once the backend exposes an
                   assessment series.
@@ -550,7 +546,7 @@ export default function TeacherDashboard() {
                       <span className={`font-label-md text-label-md ${topic.pctColor} font-bold tabular-nums`}>{topic.pct}%</span>
                     </div>
                     <div className="w-full h-3 bg-surface-container-low rounded-full overflow-hidden">
-                      <div className={`h-full ${topic.barColor} rounded-full transition-all duration-500`} style={{ width: `${topic.pct}%` }} />
+                      <div className={`h-full ${topic.barColor} rounded-full transition-[width] duration-500`} style={{ width: `${topic.pct}%` }} />
                     </div>
                   </div>
                 ))}
@@ -703,7 +699,7 @@ export default function TeacherDashboard() {
                 onClick={() => setPage((value) => Math.max(1, value - 1))}
                 type="button"
               >
-                <span className="material-symbols-outlined text-[18px]">chevron_left</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">chevron_left</span>
               </button>
               {pageNumbers.map((pageNumber) => (
                 <button
@@ -727,7 +723,7 @@ export default function TeacherDashboard() {
                 onClick={() => setPage((value) => Math.min(totalPages, value + 1))}
                 type="button"
               >
-                <span className="material-symbols-outlined text-[18px]">chevron_right</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">chevron_right</span>
               </button>
             </div>
           </div>
@@ -760,7 +756,7 @@ export default function TeacherDashboard() {
                 </div>
               </div>
               <button aria-label="Close modal" className="min-w-[44px] min-h-[44px] rounded-full bg-surface-container hover:bg-surface-container-high flex items-center justify-center text-on-surface-variant hover:text-on-surface" onClick={closeStudentModal} type="button">
-                <span className="material-symbols-outlined text-[20px]">close</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[20px]">close</span>
               </button>
             </div>
             {/* AI Feedback Summary */}
@@ -803,7 +799,7 @@ export default function TeacherDashboard() {
                 Cancel
               </Button>
               <Button onClick={sendTeacherNote} variant="primary">
-                <span className="material-symbols-outlined text-[18px]">send</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">send</span>
                 <span>Send Encouragement</span>
               </Button>
             </div>
@@ -812,9 +808,9 @@ export default function TeacherDashboard() {
       )}
       {/* Notification Toast (for quick interactions) */}
       {toast && (
-        <div className="fixed bottom-6 right-6 z-50 transform translate-y-0 opacity-100 transition-all duration-300 pointer-events-none" role="status" aria-live="polite">
+        <div className="fixed bottom-6 right-6 z-50 transform translate-y-0 opacity-100 transition-[transform,opacity] duration-300 pointer-events-none" role="status" aria-live="polite">
           <div className="bg-inverse-surface text-inverse-on-surface px-space-md py-3 rounded-xl shadow-xl flex items-center gap-2">
-            <span className="material-symbols-outlined text-secondary-fixed text-[20px]">check_circle</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-secondary-fixed text-[20px]">check_circle</span>
             <span className="font-label-md text-label-md">{toast}</span>
           </div>
         </div>

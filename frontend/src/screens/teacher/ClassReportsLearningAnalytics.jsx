@@ -90,7 +90,7 @@ export default function ClassReportsLearningAnalytics() {
                 onClick={() => runExport('csv')}
                 variant="secondary"
               >
-                <span className="material-symbols-outlined text-[18px] text-primary">
+                <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-primary">
                   {exporting === 'csv' ? 'progress_activity' : 'table_chart'}
                 </span>
                 <span>{exporting === 'csv' ? 'Exporting…' : 'Export Roster CSV'}</span>
@@ -100,7 +100,7 @@ export default function ClassReportsLearningAnalytics() {
                 onClick={() => runExport('pdf')}
                 variant="primary"
               >
-                <span className="material-symbols-outlined text-[18px]">
+                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
                   {exporting === 'pdf' ? 'progress_activity' : 'file_download'}
                 </span>
                 <span>{exporting === 'pdf' ? 'Exporting…' : 'Download PDF Summary'}</span>
@@ -109,11 +109,11 @@ export default function ClassReportsLearningAnalytics() {
           </div>
           {classes.length > 0 && (
             <Card className="p-space-sm flex flex-wrap items-center gap-space-xs" variant="elevated">
-              <span className="material-symbols-outlined text-secondary text-[18px] ml-1">group</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-secondary text-[18px] ml-1">group</span>
               <div className="relative">
                 <select
                   aria-label="Class Selector"
-                  className="appearance-none min-h-[44px] bg-white text-on-surface font-label-md text-label-md pl-4 pr-10 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
+                  className="appearance-none min-h-[44px] bg-surface-container-lowest text-on-surface font-label-md text-label-md pl-4 pr-10 py-2 rounded-xl border border-outline-variant/60 focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
                   value={classId}
                   onChange={(event) => setClassId(event.target.value)}
                 >
@@ -147,7 +147,7 @@ export default function ClassReportsLearningAnalytics() {
               <div className="flex items-start justify-between">
                 <span className="font-label-md text-label-md text-on-surface-variant">{metric.label}</span>
                 <span className="p-2 rounded-xl bg-primary-fixed text-primary">
-                  <span className="material-symbols-outlined text-[20px]">{metric.icon}</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-[20px]">{metric.icon}</span>
                 </span>
               </div>
               <div className="mt-space-md">

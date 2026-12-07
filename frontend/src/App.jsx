@@ -6,28 +6,28 @@ import TopBar from './components/layout/TopBar'
 import StudentShell from './components/layout/StudentShell'
 // Public & auth
 import LandingPage from './screens/public/LandingPage'
-import LoginScreen from './screens/public/LoginScreen'
-import AccountActivationScreen from './screens/public/AccountActivationScreen'
-import ForgotPasswordScreen from './screens/public/ForgotPasswordScreen'
-import ResetPasswordScreen from './screens/public/ResetPasswordScreen'
-// Student view (/student/*) — each screen renders its own header from its Stitch export
-import StudentDashboard from './screens/student/StudentDashboard'
-import StudentMyActivities from './screens/student/StudentMyActivities'
-import StudentLiveQuiz from './screens/student/StudentLiveQuiz'
-import StudentDiagnosticReport from './screens/student/StudentDiagnosticReport'
-import StudentProgressHistory from './screens/student/StudentProgressHistory'
+const LoginScreen = lazy(() => import('./screens/public/LoginScreen'))
+const AccountActivationScreen = lazy(() => import('./screens/public/AccountActivationScreen'))
+const ForgotPasswordScreen = lazy(() => import('./screens/public/ForgotPasswordScreen'))
+const ResetPasswordScreen = lazy(() => import('./screens/public/ResetPasswordScreen'))
+// Student view (/student/*)
+const StudentDashboard = lazy(() => import('./screens/student/StudentDashboard'))
+const StudentMyActivities = lazy(() => import('./screens/student/StudentMyActivities'))
+const StudentLiveQuiz = lazy(() => import('./screens/student/StudentLiveQuiz'))
+const StudentDiagnosticReport = lazy(() => import('./screens/student/StudentDiagnosticReport'))
+const StudentProgressHistory = lazy(() => import('./screens/student/StudentProgressHistory'))
 // Teacher view (/teacher/*) — wrapped in the Sidebar + TopBar shell
-import TeacherDashboard from './screens/teacher/TeacherDashboard'
-import StudentsMasteryRoster from './screens/teacher/StudentsMasteryRoster'
-import ActivitiesQuizManagement from './screens/teacher/ActivitiesQuizManagement'
-import ClassReportsLearningAnalytics from './screens/teacher/ClassReportsLearningAnalytics'
-import TeacherClassroomSettings from './screens/teacher/TeacherClassroomSettings'
+const TeacherDashboard = lazy(() => import('./screens/teacher/TeacherDashboard'))
+const StudentsMasteryRoster = lazy(() => import('./screens/teacher/StudentsMasteryRoster'))
+const ActivitiesQuizManagement = lazy(() => import('./screens/teacher/ActivitiesQuizManagement'))
+const ClassReportsLearningAnalytics = lazy(() => import('./screens/teacher/ClassReportsLearningAnalytics'))
+const TeacherClassroomSettings = lazy(() => import('./screens/teacher/TeacherClassroomSettings'))
 // Admin demo (/admin/*, dev only)
 const AdminDashboard = lazy(() => import('./screens/admin/AdminDashboard'))
 const AdminLoginScreen = lazy(() => import('./screens/admin/AdminLoginScreen'))
 // Shared
-import ForbiddenScreen from './screens/shared/ForbiddenScreen'
-import ProfileScreen from './screens/shared/ProfileScreen'
+const ForbiddenScreen = lazy(() => import('./screens/shared/ForbiddenScreen'))
+const ProfileScreen = lazy(() => import('./screens/shared/ProfileScreen'))
 import Button from './components/ui/Button'
 import Card from './components/ui/Card'
 
@@ -130,7 +130,8 @@ export default function App() {
   return (
     <BrowserRouter>
       <AppShell>
-        <Routes>
+        <Suspense fallback={<div className="min-h-screen bg-surface" />}>
+          <Routes>
           {/* Public & auth (own header/footer) */}
           <Route element={<LandingPage />} index path="/" />
           <Route element={<LoginScreen />} path="/login" />
@@ -180,7 +181,8 @@ export default function App() {
           <Route element={<Navigate replace to="/teacher/settings" />} path="/settings" />
 
           <Route element={<Navigate replace to="/" />} path="*" />
-        </Routes>
+          </Routes>
+        </Suspense>
       </AppShell>
     </BrowserRouter>
   )

@@ -145,7 +145,8 @@ export default function StudentDashboard() {
               {myClasses.length > 0 && (
                 <div className="relative">
                   <select
-                    className="appearance-none bg-white border border-gray-200 rounded-lg pl-4 pr-10 py-2 min-h-[44px] font-label-md text-label-md text-on-surface font-semibold focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer"
+                    aria-label="Filter by class"
+                    className="appearance-none bg-surface-container-lowest border border-outline-variant/60 rounded-xl pl-4 pr-10 py-2 min-h-[44px] font-label-md text-label-md text-on-surface font-semibold focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer"
                     onChange={(e) => setSelectedClassId(e.target.value)}
                     value={selectedClassId}
                   >
@@ -349,9 +350,6 @@ export default function StudentDashboard() {
                 to="/student/progress"
               >
                 <span>View CS Skill Matrix</span>
-                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
-                  chevron_right
-                </span>
               </Link>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -489,7 +487,7 @@ export default function StudentDashboard() {
                   className="inline-flex items-center font-label-md text-label-md text-primary font-bold hover:underline min-h-[44px]"
                   to="/student/activities"
                 >
-                  View All Completed Drills →
+                  View All Completed Drills
                 </Link>
               </div>
             </Card>
@@ -595,7 +593,7 @@ export default function StudentDashboard() {
                   className="inline-flex items-center font-label-sm text-label-sm text-primary font-bold hover:underline min-h-[44px]"
                   to="/student/progress"
                 >
-                  All Badges →
+                  All Badges
                 </Link>
               </div>
             </Card>
@@ -614,7 +612,7 @@ export default function StudentDashboard() {
             <div
               aria-labelledby="join-class-title"
               aria-modal="true"
-              className="fixed inset-0 z-50 bg-on-surface/40 backdrop-blur-sm flex items-center justify-center p-4"
+              className="fixed inset-0 z-50 bg-inverse-surface/40 backdrop-blur-sm flex items-center justify-center p-4"
               onClick={(event) => { if (event.target === event.currentTarget && !joining) setJoinOpen(false) }}
               role="dialog"
             >
