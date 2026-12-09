@@ -96,6 +96,19 @@ The API listens on `http://localhost:8080`; PostgreSQL 16 is exposed on `localho
 
 From the repository root, double-click `run-app.bat` (or run `.\run-app.bat`). It runs `check-env.ps1`, loads root `.env` (`ENV=development|production`), and opens both the Spring Boot backend (`:8080`) and Vite frontend (`:3000`) against local PostgreSQL 16.
 
+### Option D — Backend-only Windows launcher (`backend.bat`)
+
+To develop the frontend locally with Vite hot reload (`cd frontend && npm run dev` on port `3000`) while running PostgreSQL and the backend in Docker, use `backend.bat` from the repository root. It starts only `db` and `backend` (`dev,seed` profile: Swagger UI + seeded demo data) via `docker-compose.demo.yml`, removes conflicting Docker `frontend` containers without touching host `node.exe`, and polls `/actuator/health/readiness`:
+
+```powershell
+# From repo root:
+.\backend.bat              # start db + backend (keeps DB volume & cached image)
+.\backend.bat --build      # rebuild the backend image after Java edits
+.\backend.bat --reset      # wipe the demo DB volume (down -v) and re-seed fresh
+.\backend.bat stop         # stop/remove containers (preserves DB volume)
+.\backend.bat --no-pause   # skip the final pause (for CLI/scripts)
+```
+
 ### Demo credentials (dev seed)
 
 | Role | Identifier | Password |
