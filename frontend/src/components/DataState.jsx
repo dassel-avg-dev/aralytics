@@ -56,6 +56,26 @@ export function describeApiError(error) {
     }
   }
 
+  if (status === 409) {
+    return {
+      icon: 'event_busy',
+      tone: 'warning',
+      title: 'Already completed',
+      message: 'This record or submission was already processed.',
+      detail: detail || null,
+    }
+  }
+
+  if (status === 429) {
+    return {
+      icon: 'hourglass_top',
+      tone: 'warning',
+      title: 'Too many requests',
+      message: 'Please wait a moment before trying again.',
+      detail: null,
+    }
+  }
+
   return {
     icon: 'error',
     tone: 'error',
@@ -136,7 +156,7 @@ export function LoadingBlock({ label = 'Loading from Aralytics…', className = 
 }
 
 /** Neutral empty state for a successfully loaded but empty collection. */
-export function EmptyBlock({ icon = 'inbox', title = 'Nothing here yet', message, className = '' }) {
+export function EmptyBlock({ icon = 'inbox', title = 'Nothing here yet', message, action = null, className = '' }) {
   return (
     <div className={`rounded-2xl bg-surface-container-low p-space-lg text-center flex flex-col items-center gap-2 ${className}`}>
       <span aria-hidden="true" className="material-symbols-outlined text-[28px] text-on-surface-variant">
@@ -144,6 +164,7 @@ export function EmptyBlock({ icon = 'inbox', title = 'Nothing here yet', message
       </span>
       <p className="font-label-lg text-label-lg font-bold text-on-surface">{title}</p>
       {message && <p className="font-body-sm text-body-sm text-on-surface-variant max-w-md">{message}</p>}
+      {action && <div className="mt-2">{action}</div>}
     </div>
   )
 }
