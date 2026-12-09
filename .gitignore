@@ -40,3 +40,5 @@ opencode.json
 AGENTS.md 
 .impeccable/
 presentation/
+.agents/
+skills-lock.json
