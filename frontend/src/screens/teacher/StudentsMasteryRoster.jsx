@@ -6,6 +6,7 @@ import Avatar from '../../components/ui/Avatar'
 import Badge from '../../components/ui/Badge'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
+import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 
 const pillActive = 'min-h-[44px] px-3.5 py-1.5 rounded-full bg-primary text-on-primary font-bold shadow-xs whitespace-nowrap flex items-center gap-1'
 const pillIdle = 'min-h-[44px] px-3.5 py-1.5 rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-container-high transition-colors whitespace-nowrap flex items-center gap-1'
@@ -114,6 +115,7 @@ function normalizeStudent(item, threshold) {
 
 export default function StudentsMasteryRoster() {
   const [query, setQuery] = useState('')
+  const debouncedQuery = useDebouncedValue(query, 250)
   const [subject, setSubject] = useState('all')
   const [activeFilter, setActiveFilter] = useState('all')
   const [selectedId, setSelectedId] = useState(null)
@@ -134,13 +136,13 @@ export default function StudentsMasteryRoster() {
   const roster = useApiResource(
     () =>
       api.teacher.students({
-        search: query.trim() || undefined,
+        search: debouncedQuery.trim() || undefined,
         topic: subject === 'all' ? undefined : subject,
         status: activeFilter === 'all' ? undefined : activeFilter,
         page,
         size: ROSTER_PAGE_SIZE,
       }),
-    [query, subject, activeFilter, page]
+    [debouncedQuery, subject, activeFilter, page]
   )
   const dashboard = useApiResource(() => api.teacher.dashboard(), [])
   const threshold = dashboard.data?.threshold ?? DEFAULT_THRESHOLD
@@ -181,7 +183,7 @@ export default function StudentsMasteryRoster() {
 
   useEffect(() => {
     setPage(1)
-  }, [query, subject, activeFilter])
+  }, [debouncedQuery, subject, activeFilter])
 
   useEffect(() => {
     if (selectedId === null && students.length > 0) {
@@ -190,6 +192,17 @@ export default function StudentsMasteryRoster() {
   }, [selectedId, students])
 
   useEffect(() => () => clearTimeout(toastTimer.current), [])
+
+  useEffect(() => {
+    if (!inviteOpen && !batchNudgeOpen) return
+    const onKeyDown = (event) => {
+      if (event.key !== 'Escape') return
+      if (inviteOpen && !inviting) closeInviteModal()
+      if (batchNudgeOpen && !sendingNudge) closeBatchNudgeModal()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [inviteOpen, batchNudgeOpen, inviting, sendingNudge])
 
   const selectedStudent =
     students.find((student) => student.studentId === selectedId) || students[0] || null
@@ -456,6 +469,21 @@ export default function StudentsMasteryRoster() {
                 <button aria-pressed={activeFilter === 'struggling'} className={activeFilter === 'struggling' ? pillActive : pillIdle} onClick={() => setActiveFilter('struggling')} type="button">
                   Struggling ({counts.struggling})
                 </button>
+                {(query.trim() || activeFilter !== 'all' || subject !== 'all') && (
+                  <Button
+                    className="min-h-[44px] shrink-0"
+                    onClick={() => {
+                      setQuery('')
+                      setSubject('all')
+                      setActiveFilter('all')
+                      setPage(1)
+                    }}
+                    size="sm"
+                    variant="secondary"
+                  >
+                    Clear filters
+                  </Button>
+                )}
               </div>
             </Card>
 
