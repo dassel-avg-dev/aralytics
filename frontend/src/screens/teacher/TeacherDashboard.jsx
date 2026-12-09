@@ -6,6 +6,7 @@ import Avatar from '../../components/ui/Avatar'
 import Badge from '../../components/ui/Badge'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
+import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 
 const FILTER_TAB_ACTIVE =
   'min-h-[44px] px-3 py-1.5 rounded-lg bg-surface-container-lowest text-primary font-label-sm text-label-sm font-bold shadow-xs transition-[background-color,color,box-shadow]'
@@ -168,6 +169,7 @@ export default function TeacherDashboard() {
   const [masteryFilter, setMasteryFilter] = useState('All')
   const [rosterFilter, setRosterFilter] = useState('all')
   const [studentSearch, setStudentSearch] = useState('')
+  const debouncedStudentSearch = useDebouncedValue(studentSearch, 250)
   const [modalStudent, setModalStudent] = useState(null)
   const [exporting, setExporting] = useState(null)
   const [toast, setToast] = useState(null)
@@ -180,12 +182,12 @@ export default function TeacherDashboard() {
   const roster = useApiResource(
     () =>
       api.teacher.students({
-        search: studentSearch.trim() || undefined,
+        search: debouncedStudentSearch.trim() || undefined,
         status: rosterFilter === 'all' ? undefined : rosterFilter,
         page,
         size: pageSize,
       }),
-    [studentSearch, rosterFilter, page]
+    [debouncedStudentSearch, rosterFilter, page]
   )
   const user = getStoredUser()
   const classLabel = getStoredClasses()[0]?.name || 'Your class'
@@ -220,7 +222,7 @@ export default function TeacherDashboard() {
 
   useEffect(() => {
     setPage(1)
-  }, [rosterFilter, studentSearch])
+  }, [rosterFilter, debouncedStudentSearch])
 
   useEffect(() => () => clearTimeout(toastTimer.current), [])
 
@@ -603,6 +605,20 @@ export default function TeacherDashboard() {
                   </button>
                 ))}
               </div>
+              {(studentSearch.trim() || rosterFilter !== 'all') && (
+                <Button
+                  className="min-h-[44px]"
+                  onClick={() => {
+                    setStudentSearch('')
+                    setRosterFilter('all')
+                    setPage(1)
+                  }}
+                  size="sm"
+                  variant="secondary"
+                >
+                  Clear filters
+                </Button>
+              )}
               <Button
                 className="min-h-[44px]"
                 onClick={() => runExport('csv')}
